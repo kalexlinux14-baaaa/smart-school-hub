@@ -20,6 +20,7 @@ import { Route as DataMapelRouteImport } from './routes/data.mapel'
 import { Route as DataKelasRouteImport } from './routes/data.kelas'
 import { Route as DataJurusanRouteImport } from './routes/data.jurusan'
 import { Route as DataGuruRouteImport } from './routes/data.guru'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
@@ -76,6 +77,11 @@ const DataGuruRoute = DataGuruRouteImport.update({
   path: '/data/guru',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/admin/users': typeof AdminUsersRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/admin/users': typeof AdminUsersRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/admin/users': typeof AdminUsersRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/laporan'
     | '/login'
     | '/profil'
+    | '/admin/users'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/laporan'
     | '/login'
     | '/profil'
+    | '/admin/users'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/laporan'
     | '/login'
     | '/profil'
+    | '/admin/users'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   LaporanRoute: typeof LaporanRoute
   LoginRoute: typeof LoginRoute
   ProfilRoute: typeof ProfilRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   DataGuruRoute: typeof DataGuruRoute
   DataJurusanRoute: typeof DataJurusanRoute
   DataKelasRoute: typeof DataKelasRoute
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataGuruRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -262,6 +282,7 @@ const rootRouteChildren: RootRouteChildren = {
   LaporanRoute: LaporanRoute,
   LoginRoute: LoginRoute,
   ProfilRoute: ProfilRoute,
+  AdminUsersRoute: AdminUsersRoute,
   DataGuruRoute: DataGuruRoute,
   DataJurusanRoute: DataJurusanRoute,
   DataKelasRoute: DataKelasRoute,
