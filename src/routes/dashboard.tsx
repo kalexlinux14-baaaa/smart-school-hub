@@ -72,7 +72,9 @@ function DashboardPage() {
             <Card key={c.label} className="p-5 shadow-card overflow-hidden relative">
               <div className={`absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-15 ${c.color}`} />
               <Icon className="h-6 w-6 text-primary mb-3" />
-              <div className="text-3xl font-display font-bold">{c.value}</div>
+              <div className="text-3xl font-display font-bold">
+                {statsLoading ? <span className="inline-block h-8 w-10 bg-muted rounded animate-pulse" /> : c.value}
+              </div>
               <div className="text-xs text-muted-foreground mt-1">{c.label}</div>
             </Card>
           );
