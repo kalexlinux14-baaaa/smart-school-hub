@@ -230,7 +230,9 @@ function TwoFactorCard() {
       </div>
 
       <p className="text-sm text-muted-foreground mb-4">
-        Tambahkan lapisan keamanan tambahan dengan aplikasi authenticator (Google Authenticator, Authy, 1Password, dll).
+        <span className="font-medium text-foreground">2FA bersifat opsional.</span> Anda tetap bisa masuk hanya dengan email & password,
+        namun mengaktifkan 2FA menambah lapisan keamanan ekstra menggunakan aplikasi authenticator
+        (Google Authenticator, Authy, 1Password, dll).
       </p>
 
       {enrolling ? (
