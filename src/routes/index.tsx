@@ -258,17 +258,12 @@ function Landing() {
         <div className="mx-auto max-w-4xl px-4 text-center md:px-6">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Siap modernisasi laporan sekolah?</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
-            Daftar akun atau ikuti panduan deploy lokal untuk menjalankan
-            di server sekolah Anda.
+            Daftar akun, lalu menunggu persetujuan Super Admin. Untuk deploy
+            lokal, ikuti panduan di file <code className="rounded bg-white/15 px-1.5 py-0.5">DEPLOY.md</code>.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/login">
               <Button size="lg" className="bg-white text-primary hover:bg-white/90">Masuk / Daftar</Button>
-            </Link>
-            <Link to="/deploy">
-              <Button size="lg" variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
-                Panduan Deploy
-              </Button>
             </Link>
           </div>
         </div>
