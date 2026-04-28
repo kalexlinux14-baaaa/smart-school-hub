@@ -93,16 +93,18 @@ function Page() {
   if (!ready) return <FullScreenLoader />;
 
   const logAudit = async (target: UserRow, action: AuditRow["action"], details?: Record<string, unknown>) => {
-    await supabase.from("approval_audit_log").insert({
+    const myProfile = await supabase.from("profiles").select("nama_lengkap").eq("id", currentUser!.id).maybeSingle();
+    const payload = {
       target_user_id: target.id,
       target_email: target.email,
       target_nama: target.nama_lengkap,
       action,
       performed_by: currentUser?.id ?? null,
       performed_by_email: currentUser?.email ?? null,
-      performed_by_nama: (await supabase.from("profiles").select("nama_lengkap").eq("id", currentUser!.id).maybeSingle()).data?.nama_lengkap ?? null,
-      details: details ?? null,
-    });
+      performed_by_nama: myProfile.data?.nama_lengkap ?? null,
+      details: (details ?? null) as never,
+    };
+    await supabase.from("approval_audit_log").insert(payload);
   };
 
   const approve = async (u: UserRow) => {
