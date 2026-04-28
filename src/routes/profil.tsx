@@ -306,6 +306,23 @@ function FaceScanCard() {
           )}
         </div>
       </div>
+
+      <AlertDialog open={confirmReenroll} onOpenChange={(o) => { if (!o) { setConfirmReenroll(false); setPendingDescriptor(null); } }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Ganti Data Wajah?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Anda sudah memiliki data wajah terdaftar. Melanjutkan akan <span className="font-medium text-foreground">menimpa</span> descriptor wajah lama dengan yang baru. Lanjutkan?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReplace} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ya, Ganti"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
