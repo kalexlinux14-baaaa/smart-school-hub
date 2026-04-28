@@ -138,6 +138,7 @@ function FaceScanCard() {
   const [streaming, setStreaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [modelsReady, setModelsReady] = useState(false);
+  const [modelError, setModelError] = useState<string | null>(null);
   const [confirmReenroll, setConfirmReenroll] = useState(false);
   const [pendingDescriptor, setPendingDescriptor] = useState<number[] | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -157,22 +158,29 @@ function FaceScanCard() {
     setStreaming(false);
   };
 
-  const loadModels = async () => {
+  const loadModels = async (): Promise<boolean> => {
     if (modelsReady) return true;
     setLoadingModels(true);
+    setModelError(null);
     try {
       const faceapi = await import("face-api.js");
-      // Path lokal di /public/models — jauh lebih cepat daripada CDN
       const MODEL_URL = "/models";
-      await Promise.all([
+      // Timeout 15 detik
+      const withTimeout = <T,>(p: Promise<T>) => Promise.race<T>([
+        p,
+        new Promise<T>((_, rej) => setTimeout(() => rej(new Error("Timeout: model AI terlalu lama dimuat (>15s).")), 15000)),
+      ]);
+      await withTimeout(Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
-      ]);
+      ]));
       setModelsReady(true);
       return true;
     } catch (e) {
-      toast.error("Gagal memuat model AI wajah", { description: (e as Error).message });
+      const msg = (e as Error).message;
+      setModelError(msg);
+      toast.error("Gagal memuat model AI wajah", { description: msg });
       return false;
     } finally {
       setLoadingModels(false);
