@@ -75,11 +75,11 @@ function Landing() {
               </div>
               <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl lg:text-6xl">
                 Monitoring Pembelajaran<br />
-                <span className="text-amber-300">tanpa kertas, otomatis & aman.</span>
+                <span className="text-amber-300">digital, otomatis & aman.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base text-white/80 md:text-lg">
                 Gantikan jurnal kelas manual dengan sistem digital: jadwal, laporan
-                harian, kehadiran, tanda tangan & verifikasi wajah, cetak/PDF — semua
+                harian, kehadiran, tanda tangan & verifikasi wajah — semua
                 dalam satu platform untuk SMK Harapan Bangsa.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -97,7 +97,7 @@ function Landing() {
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
                 <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> One-run installer</span>
                 <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> RLS berlapis</span>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> Export PDF</span>
+                <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> 2FA opsional</span>
               </div>
             </div>
 
