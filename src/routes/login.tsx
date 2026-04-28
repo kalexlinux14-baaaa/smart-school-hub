@@ -128,9 +128,6 @@ function LoginPage() {
                 <Button type="submit" className="w-full bg-gradient-primary text-primary-foreground" disabled={busy}>
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Daftar Akun"}
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  User pertama otomatis menjadi <strong>Super Admin</strong>. Lainnya = Guru (bisa diubah Super Admin).
-                </p>
               </form>
             </TabsContent>
           </Tabs>
