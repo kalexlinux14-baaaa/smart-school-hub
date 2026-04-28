@@ -12,6 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DataTahunAjaranRouteImport } from './routes/data.tahun-ajaran'
+import { Route as DataMapelRouteImport } from './routes/data.mapel'
+import { Route as DataKelasRouteImport } from './routes/data.kelas'
+import { Route as DataJurusanRouteImport } from './routes/data.jurusan'
+import { Route as DataGuruRouteImport } from './routes/data.guru'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -28,35 +33,105 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DataTahunAjaranRoute = DataTahunAjaranRouteImport.update({
+  id: '/data/tahun-ajaran',
+  path: '/data/tahun-ajaran',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataMapelRoute = DataMapelRouteImport.update({
+  id: '/data/mapel',
+  path: '/data/mapel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataKelasRoute = DataKelasRouteImport.update({
+  id: '/data/kelas',
+  path: '/data/kelas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataJurusanRoute = DataJurusanRouteImport.update({
+  id: '/data/jurusan',
+  path: '/data/jurusan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataGuruRoute = DataGuruRouteImport.update({
+  id: '/data/guru',
+  path: '/data/guru',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/data/guru': typeof DataGuruRoute
+  '/data/jurusan': typeof DataJurusanRoute
+  '/data/kelas': typeof DataKelasRoute
+  '/data/mapel': typeof DataMapelRoute
+  '/data/tahun-ajaran': typeof DataTahunAjaranRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/data/guru': typeof DataGuruRoute
+  '/data/jurusan': typeof DataJurusanRoute
+  '/data/kelas': typeof DataKelasRoute
+  '/data/mapel': typeof DataMapelRoute
+  '/data/tahun-ajaran': typeof DataTahunAjaranRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/data/guru': typeof DataGuruRoute
+  '/data/jurusan': typeof DataJurusanRoute
+  '/data/kelas': typeof DataKelasRoute
+  '/data/mapel': typeof DataMapelRoute
+  '/data/tahun-ajaran': typeof DataTahunAjaranRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/login'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/data/guru'
+    | '/data/jurusan'
+    | '/data/kelas'
+    | '/data/mapel'
+    | '/data/tahun-ajaran'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/login'
-  id: '__root__' | '/' | '/dashboard' | '/login'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/data/guru'
+    | '/data/jurusan'
+    | '/data/kelas'
+    | '/data/mapel'
+    | '/data/tahun-ajaran'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/data/guru'
+    | '/data/jurusan'
+    | '/data/kelas'
+    | '/data/mapel'
+    | '/data/tahun-ajaran'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
+  DataGuruRoute: typeof DataGuruRoute
+  DataJurusanRoute: typeof DataJurusanRoute
+  DataKelasRoute: typeof DataKelasRoute
+  DataMapelRoute: typeof DataMapelRoute
+  DataTahunAjaranRoute: typeof DataTahunAjaranRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +157,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/data/tahun-ajaran': {
+      id: '/data/tahun-ajaran'
+      path: '/data/tahun-ajaran'
+      fullPath: '/data/tahun-ajaran'
+      preLoaderRoute: typeof DataTahunAjaranRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/mapel': {
+      id: '/data/mapel'
+      path: '/data/mapel'
+      fullPath: '/data/mapel'
+      preLoaderRoute: typeof DataMapelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/kelas': {
+      id: '/data/kelas'
+      path: '/data/kelas'
+      fullPath: '/data/kelas'
+      preLoaderRoute: typeof DataKelasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/jurusan': {
+      id: '/data/jurusan'
+      path: '/data/jurusan'
+      fullPath: '/data/jurusan'
+      preLoaderRoute: typeof DataJurusanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/guru': {
+      id: '/data/guru'
+      path: '/data/guru'
+      fullPath: '/data/guru'
+      preLoaderRoute: typeof DataGuruRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +199,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
+  DataGuruRoute: DataGuruRoute,
+  DataJurusanRoute: DataJurusanRoute,
+  DataKelasRoute: DataKelasRoute,
+  DataMapelRoute: DataMapelRoute,
+  DataTahunAjaranRoute: DataTahunAjaranRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
