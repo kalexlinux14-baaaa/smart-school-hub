@@ -278,7 +278,7 @@ function Landing() {
           </div>
           <div className="flex gap-5">
             <Link to="/login" className="hover:text-foreground">Masuk</Link>
-            <Link to="/deploy" className="hover:text-foreground">Deploy</Link>
+            <span className="text-muted-foreground/60">Deploy: lihat DEPLOY.md</span>
             <a href="https://github.com" className="hover:text-foreground">Source</a>
           </div>
         </div>
