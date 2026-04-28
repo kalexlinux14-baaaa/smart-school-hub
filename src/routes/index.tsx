@@ -260,8 +260,8 @@ function Landing() {
         <div className="mx-auto max-w-4xl px-4 text-center md:px-6">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Siap modernisasi laporan sekolah?</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
-            Daftar akun pertama (otomatis jadi Super Admin) atau ikuti panduan
-            deploy lokal untuk menjalankan di server sekolah Anda.
+            Daftar akun atau ikuti panduan deploy lokal untuk menjalankan
+            di server sekolah Anda.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/login">
