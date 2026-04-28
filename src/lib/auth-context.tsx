@@ -48,28 +48,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    let mounted = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_evt, sess) => {
+      if (!mounted) return;
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        setTimeout(() => loadProfileAndRole(sess.user.id), 0);
+        loadProfileAndRole(sess.user.id).finally(() => mounted && setLoading(false));
       } else {
         setProfile(null);
         setRole(null);
+        setLoading(false);
       }
     });
 
     supabase.auth.getSession().then(({ data: { session: sess } }) => {
+      if (!mounted) return;
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        loadProfileAndRole(sess.user.id).finally(() => setLoading(false));
+        loadProfileAndRole(sess.user.id).finally(() => mounted && setLoading(false));
       } else {
         setLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    // Safety: jangan biarkan loading menggantung selamanya
+    const safety = setTimeout(() => mounted && setLoading(false), 5000);
+
+    return () => { mounted = false; clearTimeout(safety); subscription.unsubscribe(); };
   }, []);
 
   const signIn = async (email: string, password: string) => {

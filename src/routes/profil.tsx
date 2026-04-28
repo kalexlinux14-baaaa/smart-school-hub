@@ -138,6 +138,7 @@ function FaceScanCard() {
   const [streaming, setStreaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [modelsReady, setModelsReady] = useState(false);
+  const [modelError, setModelError] = useState<string | null>(null);
   const [confirmReenroll, setConfirmReenroll] = useState(false);
   const [pendingDescriptor, setPendingDescriptor] = useState<number[] | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -157,22 +158,29 @@ function FaceScanCard() {
     setStreaming(false);
   };
 
-  const loadModels = async () => {
+  const loadModels = async (): Promise<boolean> => {
     if (modelsReady) return true;
     setLoadingModels(true);
+    setModelError(null);
     try {
       const faceapi = await import("face-api.js");
-      // Path lokal di /public/models — jauh lebih cepat daripada CDN
       const MODEL_URL = "/models";
-      await Promise.all([
+      // Timeout 15 detik
+      const withTimeout = <T,>(p: Promise<T>) => Promise.race<T>([
+        p,
+        new Promise<T>((_, rej) => setTimeout(() => rej(new Error("Timeout: model AI terlalu lama dimuat (>15s).")), 15000)),
+      ]);
+      await withTimeout(Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
-      ]);
+      ]));
       setModelsReady(true);
       return true;
     } catch (e) {
-      toast.error("Gagal memuat model AI wajah", { description: (e as Error).message });
+      const msg = (e as Error).message;
+      setModelError(msg);
+      toast.error("Gagal memuat model AI wajah", { description: msg });
       return false;
     } finally {
       setLoadingModels(false);
@@ -275,9 +283,29 @@ function FaceScanCard() {
       </p>
 
       <div className="space-y-4">
-        <div className="bg-muted rounded-lg overflow-hidden aspect-video flex items-center justify-center">
+        <div className="bg-muted rounded-lg overflow-hidden aspect-video flex items-center justify-center relative">
           {streaming ? (
             <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
+          ) : loadingModels ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted">
+              <div className="h-12 w-12 rounded-full bg-primary/20 animate-pulse flex items-center justify-center">
+                <Loader2 className="h-6 w-6 text-primary animate-spin" />
+              </div>
+              <div className="space-y-2 w-2/3 max-w-xs">
+                <div className="h-3 bg-primary/15 rounded animate-pulse" />
+                <div className="h-3 bg-primary/10 rounded animate-pulse w-4/5 mx-auto" />
+              </div>
+              <p className="text-xs text-muted-foreground">Memuat model AI wajah… (maks 15 detik)</p>
+            </div>
+          ) : modelError ? (
+            <div className="text-center p-6 max-w-sm">
+              <ShieldOff className="h-10 w-10 mx-auto mb-2 text-destructive" />
+              <p className="text-sm font-medium text-destructive mb-1">Gagal memuat model AI</p>
+              <p className="text-xs text-muted-foreground mb-3">{modelError}</p>
+              <Button size="sm" variant="outline" onClick={() => { setModelError(null); loadModels(); }}>
+                <RefreshCw className="h-4 w-4 mr-2" /> Coba lagi
+              </Button>
+            </div>
           ) : (
             <div className="text-center text-muted-foreground p-6">
               <ScanFace className="h-12 w-12 mx-auto mb-2 opacity-40" />
@@ -298,6 +326,11 @@ function FaceScanCard() {
               </Button>
               <Button variant="outline" onClick={stopCamera} disabled={busy}>Stop Kamera</Button>
             </>
+          )}
+          {modelError && !streaming && !loadingModels && (
+            <Button variant="outline" onClick={() => { setModelError(null); loadModels(); }}>
+              <RefreshCw className="h-4 w-4 mr-2" /> Coba lagi muat model
+            </Button>
           )}
           {hasFace && (
             <Button variant="outline" onClick={removeFace} disabled={busy} className="text-destructive hover:text-destructive">

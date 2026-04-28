@@ -17,25 +17,36 @@ function DashboardPage() {
   const { ready } = useRequireAuth();
   const { profile, role } = useAuth();
   const [stats, setStats] = useState({ guru: 0, kelas: 0, jadwalHariIni: 0, laporanBulanIni: 0 });
+  const [statsLoading, setStatsLoading] = useState(true);
 
   useEffect(() => {
     if (!ready) return;
+    let cancelled = false;
     (async () => {
+      setStatsLoading(true);
       const today = new Date().toISOString().slice(0, 10);
       const startMonth = new Date(); startMonth.setDate(1);
-      const [g, k, j, l] = await Promise.all([
-        supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "guru"),
-        supabase.from("kelas").select("*", { count: "exact", head: true }),
-        supabase.from("jadwal_pembelajaran").select("*", { count: "exact", head: true }).eq("tanggal", today),
-        supabase.from("laporan_harian").select("*", { count: "exact", head: true }).gte("tanggal", startMonth.toISOString().slice(0, 10)),
-      ]);
-      setStats({
-        guru: g.count ?? 0,
-        kelas: k.count ?? 0,
-        jadwalHariIni: j.count ?? 0,
-        laporanBulanIni: l.count ?? 0,
-      });
+      try {
+        const [g, k, j, l] = await Promise.all([
+          supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "guru"),
+          supabase.from("kelas").select("*", { count: "exact", head: true }),
+          supabase.from("jadwal_pembelajaran").select("*", { count: "exact", head: true }).eq("tanggal", today),
+          supabase.from("laporan_harian").select("*", { count: "exact", head: true }).gte("tanggal", startMonth.toISOString().slice(0, 10)),
+        ]);
+        if (cancelled) return;
+        setStats({
+          guru: g.count ?? 0,
+          kelas: k.count ?? 0,
+          jadwalHariIni: j.count ?? 0,
+          laporanBulanIni: l.count ?? 0,
+        });
+      } catch {
+        // ignore
+      } finally {
+        if (!cancelled) setStatsLoading(false);
+      }
     })();
+    return () => { cancelled = true; };
   }, [ready]);
 
   if (!ready) return <FullScreenLoader />;
@@ -61,7 +72,9 @@ function DashboardPage() {
             <Card key={c.label} className="p-5 shadow-card overflow-hidden relative">
               <div className={`absolute -right-4 -top-4 h-20 w-20 rounded-full opacity-15 ${c.color}`} />
               <Icon className="h-6 w-6 text-primary mb-3" />
-              <div className="text-3xl font-display font-bold">{c.value}</div>
+              <div className="text-3xl font-display font-bold">
+                {statsLoading ? <span className="inline-block h-8 w-10 bg-muted rounded animate-pulse" /> : c.value}
+              </div>
               <div className="text-xs text-muted-foreground mt-1">{c.label}</div>
             </Card>
           );
