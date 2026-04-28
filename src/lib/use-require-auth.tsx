@@ -12,7 +12,7 @@ export function useRequireAuth(allowedRoles?: AppRole[]) {
   useEffect(() => {
     if (loading) return;
     if (!session) {
-      navigate({ to: "/login", replace: true });
+      navigate({ to: "/", replace: true });
     } else if (profile && !isApproved) {
       // tidak redirect — komponen menampilkan pending screen via PendingApprovalScreen
     } else if (allowedRoles && role && !allowedRoles.includes(role)) {
@@ -56,7 +56,7 @@ export function PendingApprovalScreen() {
             Cek Ulang Status
           </Button>
           <Button variant="outline" onClick={signOut} asChild>
-            <Link to="/login">Keluar</Link>
+            <Link to="/">Keluar</Link>
           </Button>
         </div>
       </Card>
