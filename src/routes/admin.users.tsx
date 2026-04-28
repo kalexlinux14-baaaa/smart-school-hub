@@ -24,8 +24,23 @@ interface UserRow {
   nip: string | null;
   is_approved: boolean;
   approved_at: string | null;
+  approved_by: string | null;
+  approver_name?: string | null;
   created_at: string;
   role: AppRole | null;
+}
+
+interface AuditRow {
+  id: string;
+  target_user_id: string;
+  target_email: string | null;
+  target_nama: string | null;
+  action: "approved" | "rejected" | "revoked" | "role_changed";
+  performed_by: string | null;
+  performed_by_email: string | null;
+  performed_by_nama: string | null;
+  details: { from?: string; to?: string } | null;
+  created_at: string;
 }
 
 function Page() {
