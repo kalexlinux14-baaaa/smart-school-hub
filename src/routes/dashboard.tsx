@@ -17,25 +17,36 @@ function DashboardPage() {
   const { ready } = useRequireAuth();
   const { profile, role } = useAuth();
   const [stats, setStats] = useState({ guru: 0, kelas: 0, jadwalHariIni: 0, laporanBulanIni: 0 });
+  const [statsLoading, setStatsLoading] = useState(true);
 
   useEffect(() => {
     if (!ready) return;
+    let cancelled = false;
     (async () => {
+      setStatsLoading(true);
       const today = new Date().toISOString().slice(0, 10);
       const startMonth = new Date(); startMonth.setDate(1);
-      const [g, k, j, l] = await Promise.all([
-        supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "guru"),
-        supabase.from("kelas").select("*", { count: "exact", head: true }),
-        supabase.from("jadwal_pembelajaran").select("*", { count: "exact", head: true }).eq("tanggal", today),
-        supabase.from("laporan_harian").select("*", { count: "exact", head: true }).gte("tanggal", startMonth.toISOString().slice(0, 10)),
-      ]);
-      setStats({
-        guru: g.count ?? 0,
-        kelas: k.count ?? 0,
-        jadwalHariIni: j.count ?? 0,
-        laporanBulanIni: l.count ?? 0,
-      });
+      try {
+        const [g, k, j, l] = await Promise.all([
+          supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "guru"),
+          supabase.from("kelas").select("*", { count: "exact", head: true }),
+          supabase.from("jadwal_pembelajaran").select("*", { count: "exact", head: true }).eq("tanggal", today),
+          supabase.from("laporan_harian").select("*", { count: "exact", head: true }).gte("tanggal", startMonth.toISOString().slice(0, 10)),
+        ]);
+        if (cancelled) return;
+        setStats({
+          guru: g.count ?? 0,
+          kelas: k.count ?? 0,
+          jadwalHariIni: j.count ?? 0,
+          laporanBulanIni: l.count ?? 0,
+        });
+      } catch {
+        // ignore
+      } finally {
+        if (!cancelled) setStatsLoading(false);
+      }
     })();
+    return () => { cancelled = true; };
   }, [ready]);
 
   if (!ready) return <FullScreenLoader />;
