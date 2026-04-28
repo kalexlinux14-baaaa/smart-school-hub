@@ -49,7 +49,6 @@ function Landing() {
             <a href="#fitur" className="text-sm text-muted-foreground hover:text-foreground">Fitur</a>
             <a href="#role" className="text-sm text-muted-foreground hover:text-foreground">Role</a>
             <a href="#keamanan" className="text-sm text-muted-foreground hover:text-foreground">Keamanan</a>
-            <Link to="/deploy" className="text-sm text-muted-foreground hover:text-foreground">Deploy</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/login">
