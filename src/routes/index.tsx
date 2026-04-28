@@ -298,7 +298,7 @@ const features = [
   { icon: Calendar,       title: "Jadwal Pembelajaran", desc: "Input & filter jadwal per tanggal, kelas, guru, dan mata pelajaran." },
   { icon: ClipboardCheck, title: "Laporan Harian",      desc: "Catat materi, tujuan, kehadiran, siswa tidak hadir & keterangan." },
   { icon: ScanFace,       title: "Tanda Tangan / Wajah", desc: "Pilih signature pad atau verifikasi wajah real-time saat absen." },
-  { icon: Printer,        title: "Cetak & Export PDF",  desc: "Format standar Indonesia, langsung print atau download PDF." },
+  { icon: ShieldCheck,    title: "2FA Opsional",        desc: "Aktifkan two-factor authentication (TOTP) per akun untuk keamanan ekstra." },
   { icon: ShieldCheck,    title: "Keamanan Berlapis",   desc: "RLS Postgres, JWT rotation, audit otomatis 9 lapisan." },
   { icon: BookOpen,       title: "Master Data Lengkap", desc: "Guru, kelas, jurusan, mata pelajaran, tahun ajaran." },
 ];
