@@ -6,7 +6,6 @@ import {
   Calendar,
   ClipboardCheck,
   ShieldCheck,
-  Printer,
   ScanFace,
   Users,
   ArrowRight,
@@ -75,11 +74,11 @@ function Landing() {
               </div>
               <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl lg:text-6xl">
                 Monitoring Pembelajaran<br />
-                <span className="text-amber-300">tanpa kertas, otomatis & aman.</span>
+                <span className="text-amber-300">digital, otomatis & aman.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base text-white/80 md:text-lg">
                 Gantikan jurnal kelas manual dengan sistem digital: jadwal, laporan
-                harian, kehadiran, tanda tangan & verifikasi wajah, cetak/PDF — semua
+                harian, kehadiran, tanda tangan & verifikasi wajah — semua
                 dalam satu platform untuk SMK Harapan Bangsa.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -97,7 +96,7 @@ function Landing() {
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
                 <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> One-run installer</span>
                 <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> RLS berlapis</span>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> Export PDF</span>
+                <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> 2FA opsional</span>
               </div>
             </div>
 
@@ -145,7 +144,7 @@ function Landing() {
         <div className="mb-12 text-center">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Semua kebutuhan jurnal kelas</h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Dari input jadwal sampai cetak PDF — dirancang untuk alur kerja sekolah Indonesia.
+            Dari input jadwal sampai laporan harian — dirancang untuk alur kerja sekolah Indonesia.
           </p>
         </div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -260,8 +259,8 @@ function Landing() {
         <div className="mx-auto max-w-4xl px-4 text-center md:px-6">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Siap modernisasi laporan sekolah?</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
-            Daftar akun pertama (otomatis jadi Super Admin) atau ikuti panduan
-            deploy lokal untuk menjalankan di server sekolah Anda.
+            Daftar akun atau ikuti panduan deploy lokal untuk menjalankan
+            di server sekolah Anda.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/login">
@@ -298,7 +297,7 @@ const features = [
   { icon: Calendar,       title: "Jadwal Pembelajaran", desc: "Input & filter jadwal per tanggal, kelas, guru, dan mata pelajaran." },
   { icon: ClipboardCheck, title: "Laporan Harian",      desc: "Catat materi, tujuan, kehadiran, siswa tidak hadir & keterangan." },
   { icon: ScanFace,       title: "Tanda Tangan / Wajah", desc: "Pilih signature pad atau verifikasi wajah real-time saat absen." },
-  { icon: Printer,        title: "Cetak & Export PDF",  desc: "Format standar Indonesia, langsung print atau download PDF." },
+  { icon: ShieldCheck,    title: "2FA Opsional",        desc: "Aktifkan two-factor authentication (TOTP) per akun untuk keamanan ekstra." },
   { icon: ShieldCheck,    title: "Keamanan Berlapis",   desc: "RLS Postgres, JWT rotation, audit otomatis 9 lapisan." },
   { icon: BookOpen,       title: "Master Data Lengkap", desc: "Guru, kelas, jurusan, mata pelajaran, tahun ajaran." },
 ];

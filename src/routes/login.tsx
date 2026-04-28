@@ -62,24 +62,12 @@ function LoginPage() {
 
         <div className="space-y-6 max-w-lg">
           <h1 className="font-display font-extrabold text-5xl leading-tight">
-            Pantau jadwal & laporan pembelajaran <span className="text-accent">tanpa kertas.</span>
+            Pantau jadwal & laporan pembelajaran secara <span className="text-accent">digital.</span>
           </h1>
           <p className="text-white/80 text-lg leading-relaxed">
-            Sistem digital untuk mengelola jadwal pembelajaran, laporan harian guru, dan absensi
-            kelas — siap cetak & ekspor PDF sesuai format resmi sekolah.
+            Sistem digital untuk mengelola jadwal pembelajaran, laporan harian guru,
+            dan absensi kelas dalam satu platform terpadu.
           </p>
-          <div className="grid grid-cols-3 gap-4 pt-6">
-            {[
-              { n: "3", l: "Role Akses" },
-              { n: "PDF", l: "Export Laporan" },
-              { n: "100%", l: "Otomatis" },
-            ].map(s => (
-              <div key={s.l} className="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20">
-                <div className="font-display font-bold text-2xl">{s.n}</div>
-                <div className="text-xs text-white/70 mt-1">{s.l}</div>
-              </div>
-            ))}
-          </div>
         </div>
 
         <div className="text-xs text-white/50">
@@ -140,9 +128,6 @@ function LoginPage() {
                 <Button type="submit" className="w-full bg-gradient-primary text-primary-foreground" disabled={busy}>
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Daftar Akun"}
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  User pertama otomatis menjadi <strong>Super Admin</strong>. Lainnya = Guru (bisa diubah Super Admin).
-                </p>
               </form>
             </TabsContent>
           </Tabs>
