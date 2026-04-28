@@ -86,11 +86,11 @@ function Landing() {
                     Mulai Sekarang <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
-                <Link to="/deploy">
+                <a href="https://github.com" target="_blank" rel="noreferrer">
                   <Button size="lg" variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
-                    <Server className="mr-2 h-4 w-4" /> Deploy Lokal
+                    <Server className="mr-2 h-4 w-4" /> Deploy Lokal (DEPLOY.md)
                   </Button>
-                </Link>
+                </a>
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
                 <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> One-run installer</span>
