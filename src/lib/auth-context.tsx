@@ -13,6 +13,7 @@ interface Profile {
   foto_url: string | null;
   signature_data: string | null;
   face_descriptor: unknown;
+  is_approved: boolean;
 }
 
 interface AuthContextValue {
@@ -20,9 +21,10 @@ interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   role: AppRole | null;
+  isApproved: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string, namaLengkap: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, namaLengkap: string) => Promise<{ error: string | null; pending?: boolean }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -50,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        // defer to avoid recursive lock
         setTimeout(() => loadProfileAndRole(sess.user.id), 0);
       } else {
         setProfile(null);
@@ -86,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         data: { nama_lengkap: namaLengkap },
       },
     });
-    return { error: error?.message ?? null };
+    return { error: error?.message ?? null, pending: !error };
   };
 
   const signOut = async () => {
@@ -97,8 +98,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) await loadProfileAndRole(user.id);
   };
 
+  const isApproved = !!profile?.is_approved;
+
   return (
-    <AuthContext.Provider value={{ session, user, profile, role, loading, signIn, signUp, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ session, user, profile, role, isApproved, loading, signIn, signUp, signOut, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );
