@@ -6,7 +6,6 @@ import {
   Calendar,
   ClipboardCheck,
   ShieldCheck,
-  Printer,
   ScanFace,
   Users,
   ArrowRight,
