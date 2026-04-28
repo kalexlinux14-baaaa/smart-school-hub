@@ -138,6 +138,8 @@ function FaceScanCard() {
   const [streaming, setStreaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [modelsReady, setModelsReady] = useState(false);
+  const [confirmReenroll, setConfirmReenroll] = useState(false);
+  const [pendingDescriptor, setPendingDescriptor] = useState<number[] | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const hasFace = !!(profile as { face_descriptor?: number[] | null } | null)?.face_descriptor;
