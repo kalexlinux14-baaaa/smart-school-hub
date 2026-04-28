@@ -172,98 +172,164 @@ function Page() {
         description="Setujui atau tolak pendaftaran user baru, atur role pengguna."
       />
 
-      <div className="flex gap-2 mb-4 flex-wrap items-center">
-        <Button variant={filter === "pending" ? "default" : "outline"} size="sm" onClick={() => setFilter("pending")}>
-          <ClockIcon className="h-4 w-4 mr-2" /> Menunggu ({pendingCount})
-        </Button>
-        <Button variant={filter === "approved" ? "default" : "outline"} size="sm" onClick={() => setFilter("approved")}>
-          <ShieldCheck className="h-4 w-4 mr-2" /> Disetujui
-        </Button>
-        <Button variant={filter === "all" ? "default" : "outline"} size="sm" onClick={() => setFilter("all")}>
-          Semua
-        </Button>
-        <div className="flex-1" />
-        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> Refresh
-        </Button>
-      </div>
+      <Tabs defaultValue="users">
+        <TabsList>
+          <TabsTrigger value="users">Daftar User</TabsTrigger>
+          <TabsTrigger value="audit"><History className="h-4 w-4 mr-1.5" /> Audit Log</TabsTrigger>
+        </TabsList>
 
-      <Card className="p-0 overflow-hidden shadow-card">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead>Nama / Email</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Daftar</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8"><Loader2 className="h-5 w-5 animate-spin inline" /></TableCell></TableRow>
-              ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">Tidak ada user di kategori ini</TableCell></TableRow>
-              ) : filtered.map((u) => {
-                const isMe = u.id === currentUser?.id;
-                return (
-                  <TableRow key={u.id}>
-                    <TableCell>
-                      <div className="font-medium">{u.nama_lengkap}{isMe && <span className="ml-2 text-xs text-muted-foreground">(Anda)</span>}</div>
-                      <div className="text-xs text-muted-foreground">{u.email}</div>
-                    </TableCell>
-                    <TableCell>
-                      {u.is_approved ? (
-                        <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 border-emerald-500/30">Disetujui</Badge>
-                      ) : (
-                        <Badge className="bg-amber-500/15 text-amber-700 hover:bg-amber-500/15 border-amber-500/30">Menunggu</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {isMe ? (
-                        <Badge variant="outline">{u.role ?? "-"}</Badge>
-                      ) : (
-                        <select
-                          value={u.role ?? ""}
-                          onChange={(e) => changeRole(u.id, e.target.value as AppRole)}
-                          disabled={busyId === u.id}
-                          className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                        >
-                          <option value="guru">Guru</option>
-                          <option value="badan_harian">Badan Harian</option>
-                          <option value="super_admin">Super Admin</option>
-                        </select>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {new Date(u.created_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {isMe ? (
-                        <span className="text-xs text-muted-foreground italic">—</span>
-                      ) : !u.is_approved ? (
-                        <div className="flex justify-end gap-1">
-                          <Button size="sm" onClick={() => approve(u.id)} disabled={busyId === u.id} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                            {busyId === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Check className="h-3 w-3 mr-1" /> Setujui</>}
-                          </Button>
-                          <Button size="sm" variant="destructive" onClick={() => setRejectId(u.id)} disabled={busyId === u.id}>
-                            <X className="h-3 w-3 mr-1" /> Tolak
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button size="sm" variant="outline" onClick={() => revoke(u.id)} disabled={busyId === u.id}>
-                          {busyId === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <><UserCog className="h-3 w-3 mr-1" /> Cabut</>}
-                        </Button>
-                      )}
-                    </TableCell>
+        <TabsContent value="users" className="mt-4">
+          <div className="flex gap-2 mb-4 flex-wrap items-center">
+            <Button variant={filter === "pending" ? "default" : "outline"} size="sm" onClick={() => setFilter("pending")}>
+              <ClockIcon className="h-4 w-4 mr-2" /> Menunggu ({pendingCount})
+            </Button>
+            <Button variant={filter === "approved" ? "default" : "outline"} size="sm" onClick={() => setFilter("approved")}>
+              <ShieldCheck className="h-4 w-4 mr-2" /> Disetujui
+            </Button>
+            <Button variant={filter === "all" ? "default" : "outline"} size="sm" onClick={() => setFilter("all")}>
+              Semua
+            </Button>
+            <div className="flex-1" />
+            <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> Refresh
+            </Button>
+          </div>
+
+          <Card className="p-0 overflow-hidden shadow-card">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Nama / Email</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Disetujui</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow><TableCell colSpan={5} className="text-center py-8"><Loader2 className="h-5 w-5 animate-spin inline" /></TableCell></TableRow>
+                  ) : filtered.length === 0 ? (
+                    <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">Tidak ada user di kategori ini</TableCell></TableRow>
+                  ) : filtered.map((u) => {
+                    const isMe = u.id === currentUser?.id;
+                    return (
+                      <TableRow key={u.id}>
+                        <TableCell>
+                          <div className="font-medium">{u.nama_lengkap}{isMe && <span className="ml-2 text-xs text-muted-foreground">(Anda)</span>}</div>
+                          <div className="text-xs text-muted-foreground">{u.email}</div>
+                        </TableCell>
+                        <TableCell>
+                          {u.is_approved ? (
+                            <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 border-emerald-500/30">Disetujui</Badge>
+                          ) : (
+                            <Badge className="bg-amber-500/15 text-amber-700 hover:bg-amber-500/15 border-amber-500/30">Menunggu</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {isMe ? (
+                            <Badge variant="outline">{u.role ?? "-"}</Badge>
+                          ) : (
+                            <select
+                              value={u.role ?? ""}
+                              onChange={(e) => changeRole(u, e.target.value as AppRole)}
+                              disabled={busyId === u.id}
+                              className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                            >
+                              <option value="guru">Guru</option>
+                              <option value="badan_harian">Badan Harian</option>
+                              <option value="super_admin">Super Admin</option>
+                            </select>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {u.approved_at ? (
+                            <>
+                              <div>{new Date(u.approved_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}</div>
+                              {u.approver_name && <div className="text-[10px]">oleh {u.approver_name}</div>}
+                            </>
+                          ) : <span className="italic">—</span>}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {isMe ? (
+                            <span className="text-xs text-muted-foreground italic">—</span>
+                          ) : !u.is_approved ? (
+                            <div className="flex justify-end gap-1">
+                              <Button size="sm" onClick={() => approve(u)} disabled={busyId === u.id} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                                {busyId === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Check className="h-3 w-3 mr-1" /> Setujui</>}
+                              </Button>
+                              <Button size="sm" variant="destructive" onClick={() => setRejectId(u.id)} disabled={busyId === u.id}>
+                                <X className="h-3 w-3 mr-1" /> Tolak
+                              </Button>
+                            </div>
+                          ) : (
+                            <Button size="sm" variant="outline" onClick={() => revoke(u)} disabled={busyId === u.id}>
+                              {busyId === u.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <><UserCog className="h-3 w-3 mr-1" /> Cabut</>}
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="audit" className="mt-4">
+          <Card className="p-0 overflow-hidden shadow-card">
+            <div className="p-4 border-b flex items-center justify-between">
+              <div>
+                <h3 className="font-display font-semibold">Riwayat Aksi Admin</h3>
+                <p className="text-xs text-muted-foreground">100 entri terakhir — approve, reject, cabut, ubah role.</p>
+              </div>
+              <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> Refresh
+              </Button>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Waktu</TableHead>
+                    <TableHead>Aksi</TableHead>
+                    <TableHead>Target</TableHead>
+                    <TableHead>Oleh</TableHead>
+                    <TableHead>Detail</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {audit.length === 0 ? (
+                    <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">Belum ada catatan audit</TableCell></TableRow>
+                  ) : audit.map((a) => (
+                    <TableRow key={a.id}>
+                      <TableCell className="text-xs whitespace-nowrap">
+                        {new Date(a.created_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })}
+                      </TableCell>
+                      <TableCell><AuditBadge action={a.action} /></TableCell>
+                      <TableCell>
+                        <div className="font-medium text-sm">{a.target_nama ?? "-"}</div>
+                        <div className="text-xs text-muted-foreground">{a.target_email ?? ""}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">{a.performed_by_nama ?? "-"}</div>
+                        <div className="text-xs text-muted-foreground">{a.performed_by_email ?? ""}</div>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {a.details?.from && a.details?.to
+                          ? <>{a.details.from} → <span className="font-medium text-foreground">{a.details.to}</span></>
+                          : <span className="italic">—</span>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <AlertDialog open={!!rejectId} onOpenChange={(o) => !o && setRejectId(null)}>
         <AlertDialogContent>
@@ -282,4 +348,16 @@ function Page() {
       </AlertDialog>
     </AppLayout>
   );
+}
+
+function AuditBadge({ action }: { action: AuditRow["action"] }) {
+  const map: Record<AuditRow["action"], { label: string; cls: string; icon: typeof Check }> = {
+    approved:     { label: "Approved",  cls: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30", icon: UserPlus },
+    revoked:      { label: "Dicabut",   cls: "bg-orange-500/15 text-orange-700 border-orange-500/30",   icon: UserMinus },
+    rejected:     { label: "Ditolak",   cls: "bg-red-500/15 text-red-700 border-red-500/30",            icon: X },
+    role_changed: { label: "Ubah Role", cls: "bg-blue-500/15 text-blue-700 border-blue-500/30",         icon: UserCog },
+  };
+  const m = map[action];
+  const Icon = m.icon;
+  return <Badge className={`${m.cls} hover:${m.cls}`}><Icon className="h-3 w-3 mr-1" />{m.label}</Badge>;
 }
