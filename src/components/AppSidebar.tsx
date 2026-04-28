@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Users, GraduationCap, BookOpen, Building2, CalendarDays, FileText, LogOut, ClipboardList, UserCircle } from "lucide-react";
+import { LayoutDashboard, Users, GraduationCap, BookOpen, Building2, CalendarDays, FileText, LogOut, ClipboardList, UserCircle, ShieldCheck } from "lucide-react";
 import { useAuth, ROLE_LABELS } from "@/lib/auth-context";
 import logoHarbas from "@/assets/logo-harbas.png";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const NAV = [
   { to: "/data/jurusan", label: "Data Jurusan", icon: Building2, roles: ["super_admin", "badan_harian"] },
   { to: "/data/mapel", label: "Mata Pelajaran", icon: BookOpen, roles: ["super_admin", "badan_harian"] },
   { to: "/data/tahun-ajaran", label: "Tahun Ajaran", icon: FileText, roles: ["super_admin", "badan_harian"] },
+  { to: "/admin/users", label: "Approval User", icon: ShieldCheck, roles: ["super_admin"] },
   { to: "/profil", label: "Profil Saya", icon: UserCircle, roles: ["super_admin", "badan_harian", "guru"] },
 ] as const;
 
