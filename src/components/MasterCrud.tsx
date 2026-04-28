@@ -7,7 +7,8 @@ import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Plus, Pencil, Trash2, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 export type FieldDef = {
@@ -37,16 +38,25 @@ export function MasterCrud({ table, title, description, fields, columns, canWrit
   const [form, setForm] = useState<Record<string, unknown>>({});
   const [busy, setBusy] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase.from(table as never).select("*").order("created_at", { ascending: false });
     if (error) toast.error("Gagal memuat data", { description: error.message });
     setRows((data ?? []) as Record<string, unknown>[]);
+    setSelected(new Set());
     setLoading(false);
   };
 
   useEffect(() => { load(); }, [table]);
+
+  const refresh = async () => {
+    await load();
+    toast.success("Data dimuat ulang");
+  };
 
   const openCreate = () => {
     setEditing(null);
@@ -97,6 +107,30 @@ export function MasterCrud({ table, title, description, fields, columns, canWrit
     setDeleteId(null);
   };
 
+  const toggleAll = (checked: boolean) => {
+    if (checked) setSelected(new Set(rows.map(r => r.id as string)));
+    else setSelected(new Set());
+  };
+
+  const toggleOne = (id: string, checked: boolean) => {
+    const next = new Set(selected);
+    if (checked) next.add(id); else next.delete(id);
+    setSelected(next);
+  };
+
+  const doBulkDelete = async () => {
+    setBulkBusy(true);
+    const ids = Array.from(selected);
+    const { error } = await supabase.from(table as never).delete().in("id", ids);
+    setBulkBusy(false);
+    setBulkOpen(false);
+    if (error) toast.error("Gagal hapus massal", { description: error.message });
+    else { toast.success(`${ids.length} data dihapus`); load(); }
+  };
+
+  const allSelected = rows.length > 0 && selected.size === rows.length;
+  const someSelected = selected.size > 0 && selected.size < rows.length;
+
   return (
     <Card className="p-6 shadow-card">
       <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
@@ -104,39 +138,70 @@ export function MasterCrud({ table, title, description, fields, columns, canWrit
           <h2 className="font-display font-semibold text-xl">{title}</h2>
           {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
         </div>
-        {canWrite && (
-          <Button onClick={openCreate} className="bg-gradient-primary text-primary-foreground">
-            <Plus className="h-4 w-4 mr-2" /> Tambah
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={refresh} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> Refresh
           </Button>
-        )}
+          {canWrite && selected.size > 0 && (
+            <Button variant="destructive" onClick={() => setBulkOpen(true)}>
+              <Trash2 className="h-4 w-4 mr-2" /> Hapus ({selected.size})
+            </Button>
+          )}
+          {canWrite && (
+            <Button onClick={openCreate} className="bg-gradient-primary text-primary-foreground">
+              <Plus className="h-4 w-4 mr-2" /> Tambah
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50">
+              {canWrite && (
+                <TableHead className="w-[40px]">
+                  <Checkbox
+                    checked={allSelected || (someSelected && "indeterminate")}
+                    onCheckedChange={(c) => toggleAll(!!c)}
+                    aria-label="Pilih semua"
+                  />
+                </TableHead>
+              )}
               {columns.map(c => <TableHead key={c.key}>{c.label}</TableHead>)}
               {canWrite && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={columns.length + 1} className="text-center py-8"><Loader2 className="h-5 w-5 animate-spin inline" /></TableCell></TableRow>
+              <TableRow><TableCell colSpan={columns.length + (canWrite ? 2 : 0)} className="text-center py-8"><Loader2 className="h-5 w-5 animate-spin inline" /></TableCell></TableRow>
             ) : rows.length === 0 ? (
-              <TableRow><TableCell colSpan={columns.length + 1} className="text-center py-8 text-muted-foreground">Belum ada data</TableCell></TableRow>
-            ) : rows.map(row => (
-              <TableRow key={row.id as string}>
-                {columns.map(c => (
-                  <TableCell key={c.key}>{c.render ? c.render(row) : String(row[c.key] ?? "-")}</TableCell>
-                ))}
-                {canWrite && (
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => openEdit(row)}><Pencil className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => setDeleteId(row.id as string)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
+              <TableRow><TableCell colSpan={columns.length + (canWrite ? 2 : 0)} className="text-center py-8 text-muted-foreground">Belum ada data</TableCell></TableRow>
+            ) : rows.map(row => {
+              const id = row.id as string;
+              return (
+                <TableRow key={id} data-state={selected.has(id) ? "selected" : undefined}>
+                  {canWrite && (
+                    <TableCell>
+                      <Checkbox
+                        checked={selected.has(id)}
+                        onCheckedChange={(c) => toggleOne(id, !!c)}
+                        aria-label="Pilih baris"
+                      />
+                    </TableCell>
+                  )}
+                  {columns.map(c => (
+                    <TableCell key={c.key}>{c.render ? c.render(row) : String(row[c.key] ?? "-")}</TableCell>
+                  ))}
+                  {canWrite && (
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(row)}><Pencil className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => setDeleteId(id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </TableCell>
+                  )}
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </div>
@@ -203,6 +268,23 @@ export function MasterCrud({ table, title, description, fields, columns, canWrit
           <AlertDialogFooter>
             <AlertDialogCancel>Batal</AlertDialogCancel>
             <AlertDialogAction onClick={doDelete} className="bg-destructive">Hapus</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={bulkOpen} onOpenChange={setBulkOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus {selected.size} data?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Anda akan menghapus {selected.size} baris secara permanen. Tindakan ini tidak dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={bulkBusy}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={doBulkDelete} disabled={bulkBusy} className="bg-destructive">
+              {bulkBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Hapus Semua"}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

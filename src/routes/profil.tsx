@@ -8,7 +8,9 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Loader2, ShieldCheck, ShieldOff, KeyRound, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/profil")({ component: Page });
@@ -36,30 +38,268 @@ function Page() {
 
   return (
     <AppLayout>
-      <PageHeader title="Profil Saya" description="Perbarui data pribadi Anda." />
-      <Card className="p-6 shadow-card max-w-2xl">
-        <form onSubmit={submit} className="space-y-4">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="h-16 w-16 rounded-full bg-gradient-primary flex items-center justify-center text-white text-2xl font-display font-bold">
-              {profile?.nama_lengkap?.charAt(0) ?? "?"}
-            </div>
-            <div>
-              <div className="font-display font-semibold text-lg">{profile?.nama_lengkap}</div>
-              <div className="text-sm text-muted-foreground">{user?.email}</div>
-              <div className="text-xs mt-1 inline-block px-2 py-0.5 rounded-full bg-accent/15 text-accent font-medium">{role ? ROLE_LABELS[role] : ""}</div>
-            </div>
-          </div>
-          <div className="space-y-2"><Label>Nama Lengkap</Label><Input value={form.nama_lengkap} onChange={e => setForm({ ...form, nama_lengkap: e.target.value })} /></div>
-          <div className="space-y-2"><Label>NIP</Label><Input value={form.nip} onChange={e => setForm({ ...form, nip: e.target.value })} /></div>
-          <div className="space-y-2"><Label>No. HP</Label><Input value={form.no_hp} onChange={e => setForm({ ...form, no_hp: e.target.value })} /></div>
-          <Button type="submit" disabled={busy} className="bg-gradient-primary text-primary-foreground">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Simpan Perubahan"}
-          </Button>
-        </form>
-      </Card>
-      <p className="text-xs text-muted-foreground mt-4">
-        💡 Fitur tanda tangan digital & scan wajah akan tersedia di pembaruan berikutnya.
-      </p>
+      <PageHeader title="Profil Saya" description="Perbarui data pribadi & pengaturan keamanan akun." />
+
+      <Tabs defaultValue="data" className="max-w-2xl">
+        <TabsList>
+          <TabsTrigger value="data">Data Pribadi</TabsTrigger>
+          <TabsTrigger value="password">Ganti Password</TabsTrigger>
+          <TabsTrigger value="2fa">Keamanan 2FA</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="data" className="mt-4">
+          <Card className="p-6 shadow-card">
+            <form onSubmit={submit} className="space-y-4">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="h-16 w-16 rounded-full bg-gradient-primary flex items-center justify-center text-white text-2xl font-display font-bold">
+                  {profile?.nama_lengkap?.charAt(0) ?? "?"}
+                </div>
+                <div>
+                  <div className="font-display font-semibold text-lg">{profile?.nama_lengkap}</div>
+                  <div className="text-sm text-muted-foreground">{user?.email}</div>
+                  <div className="text-xs mt-1 inline-block px-2 py-0.5 rounded-full bg-accent/15 text-accent font-medium">{role ? ROLE_LABELS[role] : ""}</div>
+                </div>
+              </div>
+              <div className="space-y-2"><Label>Nama Lengkap</Label><Input value={form.nama_lengkap} onChange={e => setForm({ ...form, nama_lengkap: e.target.value })} /></div>
+              <div className="space-y-2"><Label>NIP</Label><Input value={form.nip} onChange={e => setForm({ ...form, nip: e.target.value })} /></div>
+              <div className="space-y-2"><Label>No. HP</Label><Input value={form.no_hp} onChange={e => setForm({ ...form, no_hp: e.target.value })} /></div>
+              <Button type="submit" disabled={busy} className="bg-gradient-primary text-primary-foreground">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Simpan Perubahan"}
+              </Button>
+            </form>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="password" className="mt-4">
+          <ChangePasswordCard />
+        </TabsContent>
+
+        <TabsContent value="2fa" className="mt-4">
+          <TwoFactorCard />
+        </TabsContent>
+      </Tabs>
     </AppLayout>
+  );
+}
+
+function ChangePasswordCard() {
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPwd.length < 8) return toast.error("Password baru minimal 8 karakter");
+    if (newPwd !== confirmPwd) return toast.error("Konfirmasi password tidak cocok");
+    if (!user?.email) return toast.error("Email tidak ditemukan");
+
+    setBusy(true);
+    // Re-auth dengan password lama
+    const { error: authErr } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPwd,
+    });
+    if (authErr) {
+      setBusy(false);
+      return toast.error("Password saat ini salah");
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPwd });
+    setBusy(false);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Password berhasil diubah");
+      setCurrentPwd(""); setNewPwd(""); setConfirmPwd("");
+    }
+  };
+
+  return (
+    <Card className="p-6 shadow-card">
+      <div className="flex items-center gap-2 mb-4">
+        <KeyRound className="h-5 w-5 text-primary" />
+        <h3 className="font-display font-semibold text-lg">Ganti Password</h3>
+      </div>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="space-y-2">
+          <Label>Password Saat Ini</Label>
+          <Input type="password" required value={currentPwd} onChange={e => setCurrentPwd(e.target.value)} autoComplete="current-password" />
+        </div>
+        <div className="space-y-2">
+          <Label>Password Baru</Label>
+          <Input type="password" required minLength={8} value={newPwd} onChange={e => setNewPwd(e.target.value)} autoComplete="new-password" />
+          <p className="text-xs text-muted-foreground">Minimal 8 karakter. Disarankan kombinasi huruf besar, kecil, angka, & simbol.</p>
+        </div>
+        <div className="space-y-2">
+          <Label>Konfirmasi Password Baru</Label>
+          <Input type="password" required minLength={8} value={confirmPwd} onChange={e => setConfirmPwd(e.target.value)} autoComplete="new-password" />
+        </div>
+        <Button type="submit" disabled={busy} className="bg-gradient-primary text-primary-foreground">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ubah Password"}
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+function TwoFactorCard() {
+  const [factors, setFactors] = useState<{ id: string; status: string; friendly_name?: string }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [enrolling, setEnrolling] = useState<{ factorId: string; qr: string; secret: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [unenrollId, setUnenrollId] = useState<string | null>(null);
+
+  const loadFactors = async () => {
+    setLoading(true);
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) toast.error(error.message);
+    else {
+      const totp = (data?.totp ?? []).map(f => ({ id: f.id, status: f.status, friendly_name: f.friendly_name ?? undefined }));
+      setFactors(totp);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { loadFactors(); }, []);
+
+  const verified = factors.filter(f => f.status === "verified");
+
+  const startEnroll = async () => {
+    setBusy(true);
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: `Authenticator ${Date.now()}`,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    if (data) setEnrolling({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+  };
+
+  const verifyEnroll = async () => {
+    if (!enrolling) return;
+    setBusy(true);
+    const { data: chal, error: chalErr } = await supabase.auth.mfa.challenge({ factorId: enrolling.factorId });
+    if (chalErr || !chal) { setBusy(false); return toast.error(chalErr?.message ?? "Gagal challenge"); }
+    const { error } = await supabase.auth.mfa.verify({
+      factorId: enrolling.factorId,
+      challengeId: chal.id,
+      code,
+    });
+    setBusy(false);
+    if (error) return toast.error("Kode salah, coba lagi");
+    toast.success("2FA berhasil diaktifkan");
+    setEnrolling(null); setCode("");
+    loadFactors();
+  };
+
+  const cancelEnroll = async () => {
+    if (enrolling) await supabase.auth.mfa.unenroll({ factorId: enrolling.factorId });
+    setEnrolling(null); setCode("");
+    loadFactors();
+  };
+
+  const doUnenroll = async () => {
+    if (!unenrollId) return;
+    setBusy(true);
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: unenrollId });
+    setBusy(false);
+    setUnenrollId(null);
+    if (error) toast.error(error.message);
+    else { toast.success("2FA dinonaktifkan"); loadFactors(); }
+  };
+
+  if (loading) return (
+    <Card className="p-6 shadow-card flex items-center justify-center">
+      <Loader2 className="h-5 w-5 animate-spin" />
+    </Card>
+  );
+
+  return (
+    <Card className="p-6 shadow-card">
+      <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          {verified.length > 0
+            ? <ShieldCheck className="h-5 w-5 text-accent" />
+            : <ShieldOff className="h-5 w-5 text-muted-foreground" />}
+          <h3 className="font-display font-semibold text-lg">Two-Factor Authentication (2FA)</h3>
+        </div>
+        <Button variant="outline" size="sm" onClick={loadFactors}>
+          <RefreshCw className="h-4 w-4 mr-2" /> Refresh
+        </Button>
+      </div>
+
+      <p className="text-sm text-muted-foreground mb-4">
+        Tambahkan lapisan keamanan tambahan dengan aplikasi authenticator (Google Authenticator, Authy, 1Password, dll).
+      </p>
+
+      {enrolling ? (
+        <div className="space-y-4 border rounded-lg p-4 bg-muted/30">
+          <div>
+            <p className="text-sm font-medium mb-2">1. Scan QR Code dengan aplikasi authenticator Anda:</p>
+            <div className="bg-white p-3 rounded-md inline-block">
+              <img src={enrolling.qr} alt="QR 2FA" className="w-48 h-48" />
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Atau masukkan kode manual: <code className="bg-background px-2 py-0.5 rounded font-mono">{enrolling.secret}</code>
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label>2. Masukkan 6 digit kode dari aplikasi:</Label>
+            <Input
+              value={code}
+              onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              maxLength={6}
+              placeholder="123456"
+              inputMode="numeric"
+              className="font-mono text-lg tracking-widest text-center max-w-[200px]"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={verifyEnroll} disabled={busy || code.length !== 6} className="bg-gradient-primary text-primary-foreground">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verifikasi & Aktifkan"}
+            </Button>
+            <Button variant="outline" onClick={cancelEnroll} disabled={busy}>Batal</Button>
+          </div>
+        </div>
+      ) : verified.length > 0 ? (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between p-3 border rounded-lg bg-accent/5">
+            <div>
+              <div className="font-medium text-accent flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4" /> 2FA Aktif
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {verified.length} faktor terdaftar
+              </p>
+            </div>
+            <Button variant="destructive" size="sm" onClick={() => setUnenrollId(verified[0].id)}>
+              Nonaktifkan
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button onClick={startEnroll} disabled={busy} className="bg-gradient-primary text-primary-foreground">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><ShieldCheck className="h-4 w-4 mr-2" /> Aktifkan 2FA</>}
+        </Button>
+      )}
+
+      <AlertDialog open={!!unenrollId} onOpenChange={o => !o && setUnenrollId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Nonaktifkan 2FA?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Akun Anda akan kehilangan lapisan keamanan tambahan. Anda dapat mengaktifkan kembali kapan saja.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={doUnenroll} disabled={busy} className="bg-destructive">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Nonaktifkan"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Card>
   );
 }
