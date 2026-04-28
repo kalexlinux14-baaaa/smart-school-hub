@@ -47,6 +47,7 @@ function Page() {
   const { ready } = useRequireAuth(["super_admin"]);
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<UserRow[]>([]);
+  const [audit, setAudit] = useState<AuditRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectId, setRejectId] = useState<string | null>(null);
@@ -54,9 +55,10 @@ function Page() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [{ data: profs, error: e1 }, { data: roles, error: e2 }] = await Promise.all([
-      supabase.from("profiles").select("id,nama_lengkap,email,nip,is_approved,approved_at,created_at").order("created_at", { ascending: false }),
+    const [{ data: profs, error: e1 }, { data: roles, error: e2 }, { data: logs }] = await Promise.all([
+      supabase.from("profiles").select("id,nama_lengkap,email,nip,is_approved,approved_at,approved_by,created_at").order("created_at", { ascending: false }),
       supabase.from("user_roles").select("user_id, role"),
+      supabase.from("approval_audit_log").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     if (e1 || e2) {
       toast.error("Gagal memuat user", { description: e1?.message ?? e2?.message });
@@ -65,6 +67,8 @@ function Page() {
     }
     const roleMap = new Map<string, AppRole>();
     (roles ?? []).forEach((r) => roleMap.set(r.user_id, r.role as AppRole));
+    const nameMap = new Map<string, string>();
+    (profs ?? []).forEach((p) => nameMap.set(p.id, p.nama_lengkap));
     const merged: UserRow[] = (profs ?? []).map((p) => ({
       id: p.id,
       nama_lengkap: p.nama_lengkap,
@@ -72,10 +76,13 @@ function Page() {
       nip: p.nip,
       is_approved: p.is_approved,
       approved_at: p.approved_at,
+      approved_by: p.approved_by ?? null,
+      approver_name: p.approved_by ? nameMap.get(p.approved_by) ?? null : null,
       created_at: p.created_at,
       role: roleMap.get(p.id) ?? null,
     }));
     setUsers(merged);
+    setAudit((logs ?? []) as AuditRow[]);
     setLoading(false);
   }, []);
 
@@ -85,12 +92,25 @@ function Page() {
 
   if (!ready) return <FullScreenLoader />;
 
-  const approve = async (id: string) => {
-    setBusyId(id);
+  const logAudit = async (target: UserRow, action: AuditRow["action"], details?: Record<string, unknown>) => {
+    await supabase.from("approval_audit_log").insert({
+      target_user_id: target.id,
+      target_email: target.email,
+      target_nama: target.nama_lengkap,
+      action,
+      performed_by: currentUser?.id ?? null,
+      performed_by_email: currentUser?.email ?? null,
+      performed_by_nama: (await supabase.from("profiles").select("nama_lengkap").eq("id", currentUser!.id).maybeSingle()).data?.nama_lengkap ?? null,
+      details: details ?? null,
+    });
+  };
+
+  const approve = async (u: UserRow) => {
+    setBusyId(u.id);
     const { error } = await supabase
       .from("profiles")
       .update({ is_approved: true, approved_at: new Date().toISOString(), approved_by: currentUser?.id ?? null })
-      .eq("id", id);
+      .eq("id", u.id);
     setBusyId(null);
     if (error) toast.error(error.message);
     else { toast.success("User disetujui"); load(); }
