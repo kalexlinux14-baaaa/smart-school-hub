@@ -118,31 +118,37 @@ function Page() {
     else { toast.success("User disetujui"); load(); }
   };
 
-  const revoke = async (id: string) => {
-    setBusyId(id);
+  const revoke = async (u: UserRow) => {
+    setBusyId(u.id);
     const { error } = await supabase
       .from("profiles")
       .update({ is_approved: false, approved_at: null, approved_by: null })
-      .eq("id", id);
+      .eq("id", u.id);
     setBusyId(null);
     if (error) toast.error(error.message);
     else { toast.success("Persetujuan dicabut"); load(); }
   };
 
-  const changeRole = async (id: string, newRole: AppRole) => {
-    setBusyId(id);
-    const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", id);
+  const changeRole = async (u: UserRow, newRole: AppRole) => {
+    setBusyId(u.id);
+    const oldRole = u.role;
+    const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", u.id);
     if (delErr) { setBusyId(null); return toast.error(delErr.message); }
-    const { error } = await supabase.from("user_roles").insert({ user_id: id, role: newRole });
+    const { error } = await supabase.from("user_roles").insert({ user_id: u.id, role: newRole });
     setBusyId(null);
     if (error) toast.error(error.message);
-    else { toast.success(`Role diubah ke ${newRole}`); load(); }
+    else {
+      await logAudit(u, "role_changed", { from: oldRole ?? "-", to: newRole });
+      toast.success(`Role diubah ke ${newRole}`);
+      load();
+    }
   };
 
   const doReject = async () => {
     if (!rejectId) return;
+    const target = users.find((x) => x.id === rejectId);
     setBusyId(rejectId);
-    // Hapus profil & role; user di auth.users masih ada tapi tidak punya akses
+    if (target) await logAudit(target, "rejected");
     await supabase.from("user_roles").delete().eq("user_id", rejectId);
     const { error } = await supabase.from("profiles").delete().eq("id", rejectId);
     setBusyId(null);
