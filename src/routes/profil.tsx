@@ -121,8 +121,166 @@ function Page() {
         <TabsContent value="2fa" className="mt-4">
           <TwoFactorCard />
         </TabsContent>
+
+        <TabsContent value="face" className="mt-4">
+          <FaceScanCard />
+        </TabsContent>
       </Tabs>
     </AppLayout>
+  );
+}
+
+// ============= Face Scan (face-api.js) =============
+function FaceScanCard() {
+  const { user, profile, refreshProfile } = useAuth();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [streaming, setStreaming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [modelsReady, setModelsReady] = useState(false);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const hasFace = !!(profile as { face_descriptor?: number[] | null } | null)?.face_descriptor;
+
+  useEffect(() => {
+    return () => stopCamera();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop());
+      streamRef.current = null;
+    }
+    setStreaming(false);
+  };
+
+  const loadModels = async () => {
+    if (modelsReady) return true;
+    setLoadingModels(true);
+    try {
+      const faceapi = await import("face-api.js");
+      const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+      ]);
+      setModelsReady(true);
+      return true;
+    } catch (e) {
+      toast.error("Gagal memuat model AI wajah", { description: (e as Error).message });
+      return false;
+    } finally {
+      setLoadingModels(false);
+    }
+  };
+
+  const startCamera = async () => {
+    const ok = await loadModels();
+    if (!ok) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 360, facingMode: "user" } });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setStreaming(true);
+    } catch (e) {
+      toast.error("Tidak bisa mengakses kamera", { description: (e as Error).message });
+    }
+  };
+
+  const captureAndSave = async () => {
+    if (!videoRef.current || !user) return;
+    setBusy(true);
+    try {
+      const faceapi = await import("face-api.js");
+      const detection = await faceapi
+        .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if (!detection) {
+        toast.error("Wajah tidak terdeteksi. Pastikan pencahayaan cukup & wajah menghadap kamera.");
+        return;
+      }
+      // Descriptor = Float32Array(128) → simpan sebagai array biasa di JSONB
+      const descriptor = Array.from(detection.descriptor);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ face_descriptor: descriptor })
+        .eq("id", user.id);
+      if (error) {
+        toast.error("Gagal menyimpan", { description: error.message });
+        return;
+      }
+      toast.success("Wajah berhasil terdaftar & tersimpan aman");
+      stopCamera();
+      refreshProfile();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeFace = async () => {
+    if (!user) return;
+    setBusy(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ face_descriptor: null })
+      .eq("id", user.id);
+    setBusy(false);
+    if (error) toast.error(error.message);
+    else { toast.success("Data wajah dihapus"); refreshProfile(); }
+  };
+
+  return (
+    <Card className="p-6 shadow-card">
+      <div className="flex items-center gap-2 mb-2">
+        <ScanFace className="h-5 w-5 text-primary" />
+        <h3 className="font-display font-semibold text-lg">Pendaftaran Wajah</h3>
+        {hasFace && <Badge className="ml-2 bg-emerald-500/15 text-emerald-700 border-emerald-500/30">Terdaftar</Badge>}
+      </div>
+      <p className="text-sm text-muted-foreground mb-4">
+        Daftarkan wajah Anda untuk verifikasi presensi. Data yang disimpan adalah <span className="font-medium text-foreground">descriptor matematis 128-dimensi</span>{" "}
+        (bukan foto wajah Anda) — tidak dapat direkonstruksi kembali menjadi gambar dan hanya dapat diakses oleh akun Anda sendiri (dijaga oleh Row-Level Security).
+      </p>
+
+      <div className="space-y-4">
+        <div className="bg-muted rounded-lg overflow-hidden aspect-video flex items-center justify-center">
+          {streaming ? (
+            <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
+          ) : (
+            <div className="text-center text-muted-foreground p-6">
+              <ScanFace className="h-12 w-12 mx-auto mb-2 opacity-40" />
+              <p className="text-sm">Klik &quot;Mulai Kamera&quot; untuk mendaftarkan wajah</p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-2 flex-wrap">
+          {!streaming ? (
+            <Button onClick={startCamera} disabled={loadingModels} className="bg-gradient-primary text-primary-foreground">
+              {loadingModels ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Memuat model AI…</> : <><ScanFace className="h-4 w-4 mr-2" /> Mulai Kamera</>}
+            </Button>
+          ) : (
+            <>
+              <Button onClick={captureAndSave} disabled={busy} className="bg-gradient-primary text-primary-foreground">
+                {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <><CheckCircle2 className="h-4 w-4 mr-2" /> Capture & Simpan</>}
+              </Button>
+              <Button variant="outline" onClick={stopCamera} disabled={busy}>Stop Kamera</Button>
+            </>
+          )}
+          {hasFace && (
+            <Button variant="outline" onClick={removeFace} disabled={busy} className="text-destructive hover:text-destructive">
+              <Trash2 className="h-4 w-4 mr-2" /> Hapus Data Wajah
+            </Button>
+          )}
+        </div>
+      </div>
+    </Card>
   );
 }
 
