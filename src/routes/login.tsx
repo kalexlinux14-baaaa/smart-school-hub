@@ -41,9 +41,32 @@ function LoginPage() {
     if (!namaLengkap.trim()) return toast.error("Nama lengkap wajib diisi");
     setBusy(true);
     const { error } = await signUp(email, password, namaLengkap);
+    if (error) {
+      setBusy(false);
+      return toast.error("Pendaftaran gagal", { description: error });
+    }
+    // Tunggu trigger DB selesai dan profile terbentuk
+    await new Promise((r) => setTimeout(r, 600));
+    // Cek apakah user sudah approved (user pertama auto-approve)
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("is_approved")
+      .eq("email", email)
+      .maybeSingle();
     setBusy(false);
-    if (error) toast.error("Pendaftaran gagal", { description: error });
-    else toast.success("Akun berhasil dibuat! Anda akan diarahkan ke dashboard.");
+    if (prof?.is_approved) {
+      toast.success("Akun berhasil dibuat! Anda adalah Super Admin.");
+      // session sudah aktif, useEffect akan redirect ke dashboard
+    } else {
+      // sign out — user harus tunggu approval dulu
+      await signOut();
+      setTab("signin");
+      setEmail(""); setPassword(""); setNamaLengkap("");
+      toast.success("Pendaftaran berhasil!", {
+        description: "Akun Anda menunggu persetujuan Super Admin sebelum bisa masuk.",
+        duration: 8000,
+      });
+    }
   };
 
   return (
