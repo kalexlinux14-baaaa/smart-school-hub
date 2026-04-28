@@ -138,6 +138,8 @@ function FaceScanCard() {
   const [streaming, setStreaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [modelsReady, setModelsReady] = useState(false);
+  const [confirmReenroll, setConfirmReenroll] = useState(false);
+  const [pendingDescriptor, setPendingDescriptor] = useState<number[] | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const hasFace = !!(profile as { face_descriptor?: number[] | null } | null)?.face_descriptor;
@@ -160,7 +162,8 @@ function FaceScanCard() {
     setLoadingModels(true);
     try {
       const faceapi = await import("face-api.js");
-      const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
+      // Path lokal di /public/models — jauh lebih cepat daripada CDN
+      const MODEL_URL = "/models";
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -192,6 +195,21 @@ function FaceScanCard() {
     }
   };
 
+  const persistDescriptor = async (descriptor: number[]) => {
+    if (!user) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ face_descriptor: descriptor })
+      .eq("id", user.id);
+    if (error) {
+      toast.error("Gagal menyimpan", { description: error.message });
+      return;
+    }
+    toast.success("Wajah berhasil terdaftar & tersimpan aman");
+    stopCamera();
+    refreshProfile();
+  };
+
   const captureAndSave = async () => {
     if (!videoRef.current || !user) return;
     setBusy(true);
@@ -206,21 +224,29 @@ function FaceScanCard() {
         toast.error("Wajah tidak terdeteksi. Pastikan pencahayaan cukup & wajah menghadap kamera.");
         return;
       }
-      // Descriptor = Float32Array(128) → simpan sebagai array biasa di JSONB
       const descriptor = Array.from(detection.descriptor);
-      const { error } = await supabase
-        .from("profiles")
-        .update({ face_descriptor: descriptor })
-        .eq("id", user.id);
-      if (error) {
-        toast.error("Gagal menyimpan", { description: error.message });
+
+      // Validasi: hanya boleh sekali. Jika sudah ada, minta konfirmasi.
+      if (hasFace) {
+        setPendingDescriptor(descriptor);
+        setConfirmReenroll(true);
         return;
       }
-      toast.success("Wajah berhasil terdaftar & tersimpan aman");
-      stopCamera();
-      refreshProfile();
+      await persistDescriptor(descriptor);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const confirmReplace = async () => {
+    if (!pendingDescriptor) return;
+    setBusy(true);
+    try {
+      await persistDescriptor(pendingDescriptor);
+    } finally {
+      setBusy(false);
+      setConfirmReenroll(false);
+      setPendingDescriptor(null);
     }
   };
 
@@ -280,6 +306,23 @@ function FaceScanCard() {
           )}
         </div>
       </div>
+
+      <AlertDialog open={confirmReenroll} onOpenChange={(o) => { if (!o) { setConfirmReenroll(false); setPendingDescriptor(null); } }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Ganti Data Wajah?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Anda sudah memiliki data wajah terdaftar. Melanjutkan akan <span className="font-medium text-foreground">menimpa</span> descriptor wajah lama dengan yang baru. Lanjutkan?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReplace} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ya, Ganti"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
