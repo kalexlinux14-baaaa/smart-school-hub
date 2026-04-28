@@ -145,7 +145,7 @@ function Landing() {
         <div className="mb-12 text-center">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Semua kebutuhan jurnal kelas</h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Dari input jadwal sampai cetak PDF — dirancang untuk alur kerja sekolah Indonesia.
+            Dari input jadwal sampai laporan harian — dirancang untuk alur kerja sekolah Indonesia.
           </p>
         </div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
