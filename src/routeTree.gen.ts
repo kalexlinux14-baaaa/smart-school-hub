@@ -9,38 +9,207 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as LaporanRouteImport } from './routes/laporan'
+import { Route as JadwalRouteImport } from './routes/jadwal'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DataTahunAjaranRouteImport } from './routes/data.tahun-ajaran'
+import { Route as DataMapelRouteImport } from './routes/data.mapel'
+import { Route as DataKelasRouteImport } from './routes/data.kelas'
+import { Route as DataJurusanRouteImport } from './routes/data.jurusan'
+import { Route as DataGuruRouteImport } from './routes/data.guru'
 
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaporanRoute = LaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JadwalRoute = JadwalRouteImport.update({
+  id: '/jadwal',
+  path: '/jadwal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DataTahunAjaranRoute = DataTahunAjaranRouteImport.update({
+  id: '/data/tahun-ajaran',
+  path: '/data/tahun-ajaran',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataMapelRoute = DataMapelRouteImport.update({
+  id: '/data/mapel',
+  path: '/data/mapel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataKelasRoute = DataKelasRouteImport.update({
+  id: '/data/kelas',
+  path: '/data/kelas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataJurusanRoute = DataJurusanRouteImport.update({
+  id: '/data/jurusan',
+  path: '/data/jurusan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataGuruRoute = DataGuruRouteImport.update({
+  id: '/data/guru',
+  path: '/data/guru',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/jadwal': typeof JadwalRoute
+  '/laporan': typeof LaporanRoute
+  '/login': typeof LoginRoute
+  '/profil': typeof ProfilRoute
+  '/data/guru': typeof DataGuruRoute
+  '/data/jurusan': typeof DataJurusanRoute
+  '/data/kelas': typeof DataKelasRoute
+  '/data/mapel': typeof DataMapelRoute
+  '/data/tahun-ajaran': typeof DataTahunAjaranRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/jadwal': typeof JadwalRoute
+  '/laporan': typeof LaporanRoute
+  '/login': typeof LoginRoute
+  '/profil': typeof ProfilRoute
+  '/data/guru': typeof DataGuruRoute
+  '/data/jurusan': typeof DataJurusanRoute
+  '/data/kelas': typeof DataKelasRoute
+  '/data/mapel': typeof DataMapelRoute
+  '/data/tahun-ajaran': typeof DataTahunAjaranRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/jadwal': typeof JadwalRoute
+  '/laporan': typeof LaporanRoute
+  '/login': typeof LoginRoute
+  '/profil': typeof ProfilRoute
+  '/data/guru': typeof DataGuruRoute
+  '/data/jurusan': typeof DataJurusanRoute
+  '/data/kelas': typeof DataKelasRoute
+  '/data/mapel': typeof DataMapelRoute
+  '/data/tahun-ajaran': typeof DataTahunAjaranRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/jadwal'
+    | '/laporan'
+    | '/login'
+    | '/profil'
+    | '/data/guru'
+    | '/data/jurusan'
+    | '/data/kelas'
+    | '/data/mapel'
+    | '/data/tahun-ajaran'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/jadwal'
+    | '/laporan'
+    | '/login'
+    | '/profil'
+    | '/data/guru'
+    | '/data/jurusan'
+    | '/data/kelas'
+    | '/data/mapel'
+    | '/data/tahun-ajaran'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/jadwal'
+    | '/laporan'
+    | '/login'
+    | '/profil'
+    | '/data/guru'
+    | '/data/jurusan'
+    | '/data/kelas'
+    | '/data/mapel'
+    | '/data/tahun-ajaran'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
+  JadwalRoute: typeof JadwalRoute
+  LaporanRoute: typeof LaporanRoute
+  LoginRoute: typeof LoginRoute
+  ProfilRoute: typeof ProfilRoute
+  DataGuruRoute: typeof DataGuruRoute
+  DataJurusanRoute: typeof DataJurusanRoute
+  DataKelasRoute: typeof DataKelasRoute
+  DataMapelRoute: typeof DataMapelRoute
+  DataTahunAjaranRoute: typeof DataTahunAjaranRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/laporan': {
+      id: '/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof LaporanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jadwal': {
+      id: '/jadwal'
+      path: '/jadwal'
+      fullPath: '/jadwal'
+      preLoaderRoute: typeof JadwalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,21 +217,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/data/tahun-ajaran': {
+      id: '/data/tahun-ajaran'
+      path: '/data/tahun-ajaran'
+      fullPath: '/data/tahun-ajaran'
+      preLoaderRoute: typeof DataTahunAjaranRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/mapel': {
+      id: '/data/mapel'
+      path: '/data/mapel'
+      fullPath: '/data/mapel'
+      preLoaderRoute: typeof DataMapelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/kelas': {
+      id: '/data/kelas'
+      path: '/data/kelas'
+      fullPath: '/data/kelas'
+      preLoaderRoute: typeof DataKelasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/jurusan': {
+      id: '/data/jurusan'
+      path: '/data/jurusan'
+      fullPath: '/data/jurusan'
+      preLoaderRoute: typeof DataJurusanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data/guru': {
+      id: '/data/guru'
+      path: '/data/guru'
+      fullPath: '/data/guru'
+      preLoaderRoute: typeof DataGuruRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
+  JadwalRoute: JadwalRoute,
+  LaporanRoute: LaporanRoute,
+  LoginRoute: LoginRoute,
+  ProfilRoute: ProfilRoute,
+  DataGuruRoute: DataGuruRoute,
+  DataJurusanRoute: DataJurusanRoute,
+  DataKelasRoute: DataKelasRoute,
+  DataMapelRoute: DataMapelRoute,
+  DataTahunAjaranRoute: DataTahunAjaranRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
