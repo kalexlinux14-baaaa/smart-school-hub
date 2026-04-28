@@ -49,7 +49,6 @@ function Landing() {
             <a href="#fitur" className="text-sm text-muted-foreground hover:text-foreground">Fitur</a>
             <a href="#role" className="text-sm text-muted-foreground hover:text-foreground">Role</a>
             <a href="#keamanan" className="text-sm text-muted-foreground hover:text-foreground">Keamanan</a>
-            <Link to="/deploy" className="text-sm text-muted-foreground hover:text-foreground">Deploy</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/login">
@@ -87,11 +86,11 @@ function Landing() {
                     Mulai Sekarang <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
-                <Link to="/deploy">
+                <a href="https://github.com" target="_blank" rel="noreferrer">
                   <Button size="lg" variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
-                    <Server className="mr-2 h-4 w-4" /> Deploy Lokal
+                    <Server className="mr-2 h-4 w-4" /> Deploy Lokal (DEPLOY.md)
                   </Button>
-                </Link>
+                </a>
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
                 <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-300" /> One-run installer</span>
@@ -259,17 +258,12 @@ function Landing() {
         <div className="mx-auto max-w-4xl px-4 text-center md:px-6">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Siap modernisasi laporan sekolah?</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
-            Daftar akun atau ikuti panduan deploy lokal untuk menjalankan
-            di server sekolah Anda.
+            Daftar akun, lalu menunggu persetujuan Super Admin. Untuk deploy
+            lokal, ikuti panduan di file <code className="rounded bg-white/15 px-1.5 py-0.5">DEPLOY.md</code>.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/login">
               <Button size="lg" className="bg-white text-primary hover:bg-white/90">Masuk / Daftar</Button>
-            </Link>
-            <Link to="/deploy">
-              <Button size="lg" variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
-                Panduan Deploy
-              </Button>
             </Link>
           </div>
         </div>
@@ -284,7 +278,7 @@ function Landing() {
           </div>
           <div className="flex gap-5">
             <Link to="/login" className="hover:text-foreground">Masuk</Link>
-            <Link to="/deploy" className="hover:text-foreground">Deploy</Link>
+            <span className="text-muted-foreground/60">Deploy: lihat DEPLOY.md</span>
             <a href="https://github.com" className="hover:text-foreground">Source</a>
           </div>
         </div>

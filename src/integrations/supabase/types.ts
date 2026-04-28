@@ -290,11 +290,14 @@ export type Database = {
       }
       profiles: {
         Row: {
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
           email: string | null
           face_descriptor: Json | null
           foto_url: string | null
           id: string
+          is_approved: boolean
           nama_lengkap: string
           nip: string | null
           no_hp: string | null
@@ -302,11 +305,14 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           email?: string | null
           face_descriptor?: Json | null
           foto_url?: string | null
           id: string
+          is_approved?: boolean
           nama_lengkap: string
           nip?: string | null
           no_hp?: string | null
@@ -314,11 +320,14 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           email?: string | null
           face_descriptor?: Json | null
           foto_url?: string | null
           id?: string
+          is_approved?: boolean
           nama_lengkap?: string
           nip?: string | null
           no_hp?: string | null
@@ -385,6 +394,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_approved: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "super_admin" | "badan_harian" | "guru"

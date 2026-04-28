@@ -13,7 +13,6 @@ import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LaporanRouteImport } from './routes/laporan'
 import { Route as JadwalRouteImport } from './routes/jadwal'
-import { Route as DeployRouteImport } from './routes/deploy'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DataTahunAjaranRouteImport } from './routes/data.tahun-ajaran'
@@ -21,6 +20,7 @@ import { Route as DataMapelRouteImport } from './routes/data.mapel'
 import { Route as DataKelasRouteImport } from './routes/data.kelas'
 import { Route as DataJurusanRouteImport } from './routes/data.jurusan'
 import { Route as DataGuruRouteImport } from './routes/data.guru'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
@@ -40,11 +40,6 @@ const LaporanRoute = LaporanRouteImport.update({
 const JadwalRoute = JadwalRouteImport.update({
   id: '/jadwal',
   path: '/jadwal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DeployRoute = DeployRouteImport.update({
-  id: '/deploy',
-  path: '/deploy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -82,15 +77,20 @@ const DataGuruRoute = DataGuruRouteImport.update({
   path: '/data/guru',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/deploy': typeof DeployRoute
   '/jadwal': typeof JadwalRoute
   '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/admin/users': typeof AdminUsersRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -100,11 +100,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/deploy': typeof DeployRoute
   '/jadwal': typeof JadwalRoute
   '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/admin/users': typeof AdminUsersRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -115,11 +115,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/deploy': typeof DeployRoute
   '/jadwal': typeof JadwalRoute
   '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/admin/users': typeof AdminUsersRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -131,11 +131,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
-    | '/deploy'
     | '/jadwal'
     | '/laporan'
     | '/login'
     | '/profil'
+    | '/admin/users'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -145,11 +145,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
-    | '/deploy'
     | '/jadwal'
     | '/laporan'
     | '/login'
     | '/profil'
+    | '/admin/users'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -159,11 +159,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/dashboard'
-    | '/deploy'
     | '/jadwal'
     | '/laporan'
     | '/login'
     | '/profil'
+    | '/admin/users'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -174,11 +174,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
-  DeployRoute: typeof DeployRoute
   JadwalRoute: typeof JadwalRoute
   LaporanRoute: typeof LaporanRoute
   LoginRoute: typeof LoginRoute
   ProfilRoute: typeof ProfilRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   DataGuruRoute: typeof DataGuruRoute
   DataJurusanRoute: typeof DataJurusanRoute
   DataKelasRoute: typeof DataKelasRoute
@@ -214,13 +214,6 @@ declare module '@tanstack/react-router' {
       path: '/jadwal'
       fullPath: '/jadwal'
       preLoaderRoute: typeof JadwalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/deploy': {
-      id: '/deploy'
-      path: '/deploy'
-      fullPath: '/deploy'
-      preLoaderRoute: typeof DeployRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -272,17 +265,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataGuruRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
-  DeployRoute: DeployRoute,
   JadwalRoute: JadwalRoute,
   LaporanRoute: LaporanRoute,
   LoginRoute: LoginRoute,
   ProfilRoute: ProfilRoute,
+  AdminUsersRoute: AdminUsersRoute,
   DataGuruRoute: DataGuruRoute,
   DataJurusanRoute: DataJurusanRoute,
   DataKelasRoute: DataKelasRoute,
