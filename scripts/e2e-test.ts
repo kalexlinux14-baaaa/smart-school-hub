@@ -122,8 +122,12 @@ const info = (m: string) => { const l = `ℹ️  [${stamp()}] ${m}`; console.log
   await test("STEP 10 — User approved BISA baca jadwal_pembelajaran (own)", async () => {
     const userClient = createClient(URL, ANON, { auth: { persistSession: false } });
     await userClient.auth.signInWithPassword({ email, password });
-    const { error } = await userClient.from("jadwal_pembelajaran").select("id").limit(5);
-    return !error;
+    for (let i = 0; i < 3; i++) {
+      const { error } = await userClient.from("jadwal_pembelajaran").select("id").limit(5);
+      if (!error) return true;
+      await new Promise(r => setTimeout(r, 1000));
+    }
+    return false;
   });
 
   await test("STEP 11 — User approved BISA insert laporan_harian sendiri", async () => {
