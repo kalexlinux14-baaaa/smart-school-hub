@@ -9,7 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LaporanRouteImport } from './routes/laporan'
+import { Route as JadwalRouteImport } from './routes/jadwal'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DataTahunAjaranRouteImport } from './routes/data.tahun-ajaran'
@@ -18,9 +21,24 @@ import { Route as DataKelasRouteImport } from './routes/data.kelas'
 import { Route as DataJurusanRouteImport } from './routes/data.jurusan'
 import { Route as DataGuruRouteImport } from './routes/data.guru'
 
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaporanRoute = LaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JadwalRoute = JadwalRouteImport.update({
+  id: '/jadwal',
+  path: '/jadwal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -62,7 +80,10 @@ const DataGuruRoute = DataGuruRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/jadwal': typeof JadwalRoute
+  '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
+  '/profil': typeof ProfilRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -72,7 +93,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/jadwal': typeof JadwalRoute
+  '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
+  '/profil': typeof ProfilRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -83,7 +107,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/jadwal': typeof JadwalRoute
+  '/laporan': typeof LaporanRoute
   '/login': typeof LoginRoute
+  '/profil': typeof ProfilRoute
   '/data/guru': typeof DataGuruRoute
   '/data/jurusan': typeof DataJurusanRoute
   '/data/kelas': typeof DataKelasRoute
@@ -95,7 +122,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/jadwal'
+    | '/laporan'
     | '/login'
+    | '/profil'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -105,7 +135,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
+    | '/jadwal'
+    | '/laporan'
     | '/login'
+    | '/profil'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -115,7 +148,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/jadwal'
+    | '/laporan'
     | '/login'
+    | '/profil'
     | '/data/guru'
     | '/data/jurusan'
     | '/data/kelas'
@@ -126,7 +162,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
+  JadwalRoute: typeof JadwalRoute
+  LaporanRoute: typeof LaporanRoute
   LoginRoute: typeof LoginRoute
+  ProfilRoute: typeof ProfilRoute
   DataGuruRoute: typeof DataGuruRoute
   DataJurusanRoute: typeof DataJurusanRoute
   DataKelasRoute: typeof DataKelasRoute
@@ -136,11 +175,32 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/laporan': {
+      id: '/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof LaporanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jadwal': {
+      id: '/jadwal'
+      path: '/jadwal'
+      fullPath: '/jadwal'
+      preLoaderRoute: typeof JadwalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -198,7 +258,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
+  JadwalRoute: JadwalRoute,
+  LaporanRoute: LaporanRoute,
   LoginRoute: LoginRoute,
+  ProfilRoute: ProfilRoute,
   DataGuruRoute: DataGuruRoute,
   DataJurusanRoute: DataJurusanRoute,
   DataKelasRoute: DataKelasRoute,

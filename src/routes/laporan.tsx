@@ -58,7 +58,7 @@ function Page() {
     if (fMapel) q = q.eq("mata_pelajaran_id", fMapel);
     const { data, error } = await q;
     if (error) toast.error(error.message);
-    setRows((data ?? []) as Row[]);
+    setRows((data ?? []) as unknown as Row[]);
     setLoading(false);
   };
 
