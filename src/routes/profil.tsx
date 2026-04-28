@@ -21,9 +21,18 @@ function Page() {
   const { profile, role, user, refreshProfile } = useAuth();
   const [form, setForm] = useState({ nama_lengkap: "", nip: "", no_hp: "" });
   const [busy, setBusy] = useState(false);
+  const [approverName, setApproverName] = useState<string | null>(null);
 
   useEffect(() => {
     if (profile) setForm({ nama_lengkap: profile.nama_lengkap ?? "", nip: profile.nip ?? "", no_hp: profile.no_hp ?? "" });
+  }, [profile]);
+
+  // Ambil nama admin yang menyetujui (jika ada)
+  useEffect(() => {
+    const approvedBy = (profile as { approved_by?: string | null } | null)?.approved_by;
+    if (!approvedBy) { setApproverName(null); return; }
+    supabase.from("profiles").select("nama_lengkap").eq("id", approvedBy).maybeSingle()
+      .then(({ data }) => setApproverName(data?.nama_lengkap ?? null));
   }, [profile]);
 
   if (!ready) return <FullScreenLoader />;
@@ -37,15 +46,49 @@ function Page() {
     else { toast.success("Profil diperbarui"); refreshProfile(); }
   };
 
+  const isApproved = (profile as { is_approved?: boolean } | null)?.is_approved ?? false;
+  const approvedAt = (profile as { approved_at?: string | null } | null)?.approved_at;
+
   return (
     <AppLayout>
       <PageHeader title="Profil Saya" description="Perbarui data pribadi & pengaturan keamanan akun." />
+
+      {/* Status Persetujuan */}
+      <Card className={`p-4 mb-4 max-w-2xl border-l-4 ${isApproved ? "border-l-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20" : "border-l-amber-500 bg-amber-50/50 dark:bg-amber-950/20"}`}>
+        <div className="flex items-start gap-3">
+          {isApproved
+            ? <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+            : <Clock className="h-5 w-5 text-amber-600 mt-0.5" />}
+          <div className="flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-display font-semibold">Status Akun:</span>
+              {isApproved
+                ? <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 border-emerald-500/30">Approved</Badge>
+                : <Badge className="bg-amber-500/15 text-amber-700 hover:bg-amber-500/15 border-amber-500/30">Pending</Badge>}
+            </div>
+            {isApproved && approvedAt ? (
+              <p className="text-xs text-muted-foreground mt-1">
+                Disetujui pada{" "}
+                <span className="font-medium text-foreground">
+                  {new Date(approvedAt).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}
+                </span>
+                {approverName && <> oleh <span className="font-medium text-foreground">{approverName}</span></>}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground mt-1">
+                Akun Anda menunggu persetujuan Super Admin sebelum dapat mengakses fitur sistem.
+              </p>
+            )}
+          </div>
+        </div>
+      </Card>
 
       <Tabs defaultValue="data" className="max-w-2xl">
         <TabsList>
           <TabsTrigger value="data">Data Pribadi</TabsTrigger>
           <TabsTrigger value="password">Ganti Password</TabsTrigger>
           <TabsTrigger value="2fa">Keamanan 2FA</TabsTrigger>
+          <TabsTrigger value="face">Scan Wajah</TabsTrigger>
         </TabsList>
 
         <TabsContent value="data" className="mt-4">
