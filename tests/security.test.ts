@@ -8,9 +8,10 @@ import { join } from "node:path";
 const ROOT = join(__dirname, "..");
 
 describe("Konfigurasi rahasia tidak bocor", () => {
-  it(".env.local tidak ter-commit", () => {
+  it(".env.local ditangani gitignore", () => {
     const gi = readFileSync(join(ROOT, ".gitignore"), "utf8");
-    expect(gi).toMatch(/\.env(\.local|\.production)?/);
+    // cover by `*.local` wildcard, atau eksplisit `.env.local` / `.env`
+    expect(gi).toMatch(/(\*\.local|\.env(\.local)?)/);
   });
 
   it("Service-role key tidak ada di kode client", () => {
