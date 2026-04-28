@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      approval_audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          id: string
+          performed_by: string | null
+          performed_by_email: string | null
+          performed_by_nama: string | null
+          target_email: string | null
+          target_nama: string | null
+          target_user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          performed_by?: string | null
+          performed_by_email?: string | null
+          performed_by_nama?: string | null
+          target_email?: string | null
+          target_nama?: string | null
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          performed_by?: string | null
+          performed_by_email?: string | null
+          performed_by_nama?: string | null
+          target_email?: string | null
+          target_nama?: string | null
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       jadwal_pembelajaran: {
         Row: {
           created_at: string
