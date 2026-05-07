@@ -1,178 +1,77 @@
-# 📘 Panduan Deploy Lokal — Sistem Monitoring Pembelajaran Harbas
+# Deployment
 
-> Dokumen ini membimbing Anda **dari nol** hingga aplikasi berjalan di komputer
-> Anda sendiri (Linux atau macOS). Semua langkah otomatis — Anda hanya perlu
-> menjalankan satu skrip dan menjawab beberapa pertanyaan.
->
-> *by Alex © 2026*
+## Opsi 1: Lovable (paling mudah, direkomendasikan)
+
+Klik tombol **Publish** di pojok kanan atas editor. Env var Supabase otomatis ter-inject, tidak perlu setup apapun.
 
 ---
 
-## 1. Persiapan
+## Opsi 2: Vercel
 
-### 1.1 Spesifikasi minimum
-| Item | Minimum | Rekomendasi |
-|------|---------|-------------|
-| OS | Ubuntu 20.04+ / Debian 11+ / Fedora 37+ / macOS 12+ | Ubuntu 22.04 LTS |
-| RAM | 4 GB | 8 GB |
-| Disk | 5 GB | 20 GB |
-| CPU | 2 core | 4 core |
-| Internet | Diperlukan saat install (pull image) | — |
+Template ini dibangun di atas TanStack Start (Cloudflare preset bawaan Lovable). Untuk Vercel kita pakai output statis SPA + Supabase sebagai backend.
 
-### 1.2 Prasyarat manual
-Tidak ada. Skrip akan menginstall **Docker + Docker Compose** secara otomatis.
-Untuk macOS Anda hanya perlu **Homebrew** terpasang sebelumnya.
+### Langkah
 
-### 1.3 Klon project
-```bash
-git clone <repo-anda>     # atau ekstrak ZIP
-cd <folder-project>
-```
+1. **Import repo** di Vercel.
+2. **Build settings:**
+   - Framework preset: **Vite**
+   - Build command: `bun run build`
+   - Output directory: `dist` (default Vite)
+   - Install command: `bun install`
+3. **Environment Variables** (Settings → Environment Variables) — tambahkan **untuk Production, Preview, dan Development**:
 
----
+   | Name | Value | Catatan |
+   |------|-------|---------|
+   | `VITE_SUPABASE_URL` | `https://myczjtqfhfryurlxvrep.supabase.co` | Wajib (frontend) |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | (lihat `.env` lokal) | Wajib (frontend) |
+   | `VITE_SUPABASE_PROJECT_ID` | `myczjtqfhfryurlxvrep` | Opsional |
+   | `SUPABASE_URL` | sama dengan VITE_SUPABASE_URL | Fallback SSR |
+   | `SUPABASE_PUBLISHABLE_KEY` | sama dengan VITE_SUPABASE_PUBLISHABLE_KEY | Fallback SSR |
 
-## 2. Instalasi (one-run)
+   ⚠️ **JANGAN** masukkan `SUPABASE_SERVICE_ROLE_KEY` ke Vercel kecuali Anda menambahkan server function. Service role bypass RLS.
 
-```bash
-chmod +x script.sh
-./script.sh install
-```
-
-Anda akan diminta menjawab beberapa pertanyaan. **Tekan ENTER** untuk pakai default
-atau ketik nilai khusus:
-
-| Pertanyaan | Default | Catatan |
-|------------|---------|---------|
-| Nama instansi | `SMK Harbas` | Tampil di Studio |
-| Domain/host | `localhost` | Bisa IP LAN, mis. `192.168.1.10` |
-| Port web app | `8080` | Web app diakses di port ini |
-| Port API | `8000` | Endpoint REST/Auth/Storage |
-| Port Studio | `3001` | Admin DB (untuk super admin teknis) |
-| Direktori data | `./.data` | Lokasi volume Postgres + storage |
-| Kuota storage/user | `50` MB | Limit upload file per pengguna |
-| Email super-admin | `admin@harbas.local` | Akun pertama (jadi Super Admin otomatis) |
-| Password Postgres | *(auto-acak)* | ENTER = generate aman 24-byte |
-| Password super-admin | *(auto-acak)* | ENTER = generate aman 16-byte |
-| Password Studio | *(auto-acak)* | ENTER = generate aman 16-byte |
-
-> **Penting**: setelah selesai, password ditampilkan dan disimpan di `.env.local`
-> dengan permission **600** (hanya pemilik baca). Catat di password manager Anda.
-
-Skrip akan:
-1. Deteksi OS & install Docker bila perlu.
-2. Generate JWT secret + anon key + service-role key.
-3. Buat `.env.local` (rahasia) dan `.env.production` (untuk build frontend).
-4. Pull image: `postgres`, `gotrue`, `postgrest`, `storage-api`, `studio`, `kong`, `nginx`.
-5. Build React app & jalankan stack via `docker compose up -d`.
-
-⏱️ Waktu instalasi pertama: **3–8 menit** tergantung koneksi.
-
----
-
-## 3. Membuat akun Super Admin
-
-1. Buka <http://localhost:8080> (atau host yang Anda pilih).
-2. Klik **Daftar**.
-3. Isi email = email yang Anda set saat install (`ADMIN_EMAIL`), nama lengkap, password.
-4. Klik **Daftar**. User pertama otomatis menjadi **Super Admin**.
-5. Login → Anda masuk ke Dashboard.
-
-User yang mendaftar setelahnya otomatis ber-role **Guru**. Super Admin bisa
-mengubah role siapapun via menu **Data → Guru / Role**.
-
----
-
-## 4. Operasi sehari-hari
-
-| Aksi | Perintah |
-|------|----------|
-| Cek status container | `./script.sh status` |
-| Lihat log realtime | `./script.sh logs` (atau `logs web` / `logs db`) |
-| Hentikan stack | `./script.sh stop` |
-| Mulai lagi | `./script.sh start` |
-| Restart cepat | `./script.sh restart` |
-| Backup DB + storage | `./script.sh backup` → `./backups/harbas-YYYYMMDD-HHMMSS.sql.gz` |
-| Restore | `./script.sh restore ./backups/<file>.sql.gz` |
-| Ganti password | `./script.sh password` |
-| Atur storage | `./script.sh storage` |
-| Reset data (kosongkan DB) | `./script.sh reset` |
-| Uninstall total | `./script.sh uninstall` |
-| Tes & audit | `./script.sh test` |
-
----
-
-## 5. Mengakses dari LAN/Wi-Fi sekolah
-
-Jika ingin diakses dari komputer lain di jaringan yang sama:
-1. Saat install, jawab **Domain/host** dengan IP mesin server (`hostname -I` di Linux).
-2. Pastikan firewall mengizinkan port `8080` & `8000`:
-   ```bash
-   sudo ufw allow 8080/tcp
-   sudo ufw allow 8000/tcp
+4. **SPA Rewrites** — buat `vercel.json` di root (sudah dibuat otomatis):
+   ```json
+   { "rewrites": [{ "source": "/(.*)", "destination": "/" }] }
    ```
-3. Akses dari client: `http://IP-SERVER:8080`.
+5. **Deploy** lalu jalankan smoke test:
+   ```bash
+   DEPLOY_URL=https://your-app.vercel.app \
+   SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SERVICE_ROLE_KEY=... \
+   bunx tsx scripts/smoke-deploy.ts
+   ```
+
+### Verifikasi pasca-deploy
+
+Smoke test memverifikasi:
+- ✅ Halaman dimuat (HTTP 200)
+- ✅ Signup → profil otomatis pending
+- ✅ Login bekerja
+- ✅ RLS memblokir user pending
+- 🔒 User pending **tidak bisa** self-approve
+- 🔒 User pending **tidak bisa** ubah role sendiri
+- 🔒 User pending **tidak bisa** baca audit log
+- ✅ Super admin approve → akses dipulihkan
 
 ---
 
-## 6. Update aplikasi
+## Opsi 3: Lokal (development)
 
 ```bash
-git pull
-./script.sh restart
-```
-Database tetap aman (volume terpisah). Bila ada perubahan schema, jalankan migrasi
-SQL baru di `docker/init-db/` lalu `./script.sh reset` (HATI-HATI: hapus data) atau
-apply manual via Studio.
-
----
-
-## 7. Troubleshooting
-
-### "Permission denied" saat menjalankan script.sh
-```bash
-chmod +x script.sh
-```
-
-### Docker tidak start setelah install (Linux)
-```bash
-sudo systemctl status docker
-sudo systemctl start docker
-```
-Logout & login ulang agar grup `docker` aktif (atau pakai `sudo` sementara).
-
-### Port sudah dipakai
-Saat install pilih port lain. Atau matikan layanan yang pakai port:
-```bash
-sudo lsof -i :8080
-```
-
-### Lupa password admin
-1. Buka Studio: <http://localhost:3001>
-2. Login dengan `supabase` / `STUDIO_PASSWORD` di `.env.local`.
-3. Authentication → Users → reset password user.
-
-### Reset penuh
-```bash
-./script.sh uninstall
-./script.sh install
-```
-
-### Cek kesehatan stack
-```bash
-./script.sh test
+./script.sh start
 ```
 
 ---
 
-## 8. Produksi (opsional)
+## Audit Keamanan (sudah di-patch)
 
-Untuk produksi sungguhan:
-1. Pakai reverse proxy HTTPS (Caddy/Traefik/Nginx + Let's Encrypt) di depan port 8080/8000.
-2. Set `SITE_URL` & `API_EXTERNAL_URL` ke `https://domain-anda`.
-3. Pastikan firewall hanya buka 80/443 ke publik.
-4. Jadwalkan `./script.sh backup` via cron harian.
-5. Lihat [`SECURITY.md`](SECURITY.md) untuk hardening tambahan.
-
----
-
-🎉 **Selesai!** Aplikasi siap digunakan. Untuk pertanyaan, lihat README atau hubungi pengembang.
+| Kontrol | Status |
+|---------|--------|
+| RLS aktif di semua tabel | ✅ |
+| Trigger `protect_profile_sensitive` blok self-approve | ✅ |
+| Trigger `log_approval_change` audit otomatis | ✅ |
+| Fungsi RLS pakai `SECURITY INVOKER` | ✅ |
+| Fungsi trigger di-`REVOKE EXECUTE` dari publik | ✅ |
+| Validasi input pakai zod (server functions) | ✅ |
+| Tidak ada service-role key di bundle frontend | ✅ |
+| Supabase linter | ✅ 0 warning |
